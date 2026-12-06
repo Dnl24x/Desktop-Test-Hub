@@ -233,7 +233,7 @@ class Handler(SimpleHTTPRequestHandler):
             "User-Agent": "Website-Test-Hub/1.6",
             "Accept": "application/atom+xml, application/xml, text/xml"
         }).decode("utf-8", errors="replace")
-        match = re.search(r"/commit/([0-9a-f]{40})", feed, re.IGNORECASE)
+        match = re.search(r"([0-9a-f]{40})", feed, re.IGNORECASE)
         if not match:
             raise RuntimeError(f"GitHub did not provide a commit ID for {repository} ({branch}).")
         return match.group(1).lower()
