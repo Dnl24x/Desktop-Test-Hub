@@ -3,7 +3,7 @@
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse, parse_qs, quote
-import argparse, io, json, os, shutil, stat, subprocess, sys, tempfile, threading, time, urllib.request, zipfile
+import argparse, io, json, os, re, shutil, stat, subprocess, sys, tempfile, threading, time, urllib.request, zipfile
 
 
 def github_ssl_context():
@@ -225,13 +225,21 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
 
+    def github_latest_commit(self, repository, branch):
+        """Read the latest commit from GitHub's Atom feed (no REST API quota)."""
+        branch_path = quote(branch, safe="/")
+        url = f"https://github.com/{repository}/commits/{branch_path}.atom"
+        feed = github_download(url, timeout=25, headers={
+            "User-Agent": "Website-Test-Hub/1.6",
+            "Accept": "application/atom+xml, application/xml, text/xml"
+        }).decode("utf-8", errors="replace")
+        match = re.search(r"/commit/([0-9a-f]{40})", feed, re.IGNORECASE)
+        if not match:
+            raise RuntimeError(f"GitHub did not provide a commit ID for {repository} ({branch}).")
+        return match.group(1).lower()
+
     def get_hub_latest(self):
-        url = f"https://api.github.com/repos/{HUB_REPO}/commits/{HUB_BRANCH}"
-        payload = json.loads(github_download(url, timeout=20, headers={
-            "User-Agent": "Website-Test-Hub/1.4",
-            "Accept": "application/vnd.github+json"
-        }).decode("utf-8"))
-        return payload["sha"]
+        return self.github_latest_commit(HUB_REPO, HUB_BRANCH)
 
     def do_POST(self):
         path = urlparse(self.path).path
@@ -414,33 +422,22 @@ class Handler(SimpleHTTPRequestHandler):
         return branch
 
     def list_source_branches(self):
-        url = f"https://api.github.com/repos/{GITHUB_REPO}/branches?per_page=100"
-        payload = json.loads(github_download(url, timeout=20, headers={
-            "User-Agent": "Website-Test-Hub/1.5",
-            "Accept": "application/vnd.github+json"
-        }).decode("utf-8"))
-        branches = sorted({item["name"] for item in payload if isinstance(item, dict) and isinstance(item.get("name"), str)})
-        if not branches:
-            raise RuntimeError("GitHub did not return any branches for this repository.")
-        return branches
+        # This Hub is intentionally configured to preview/sync main only.
+        # Avoid GitHub's unauthenticated REST API, which is rate-limited by IP.
+        return [GITHUB_BRANCH]
 
     def get_project_latest(self, branch=GITHUB_BRANCH):
         branch = self.validate_source_branch(branch)
-        url = f"https://api.github.com/repos/{GITHUB_REPO}/commits/{quote(branch, safe='')}"
-        payload = json.loads(github_download(url, timeout=20, headers={
-            "User-Agent": "Website-Test-Hub/1.4",
-            "Accept": "application/vnd.github+json"
-        }).decode("utf-8"))
-        return payload["sha"]
+        return self.github_latest_commit(GITHUB_REPO, branch)
 
     def preview_sync_from_github(self, source_branch=GITHUB_BRANCH):
         """Compare a selected GitHub branch with the local project without changing files."""
         source_branch = self.validate_source_branch(source_branch)
         commit = self.get_project_latest(source_branch)
-        url = f"https://api.github.com/repos/{GITHUB_REPO}/zipball/{commit}"
+        url = f"https://github.com/{GITHUB_REPO}/archive/{commit}.zip"
         archive_data = github_download(url, timeout=90, headers={
             "User-Agent": "Website-Test-Hub/1.4",
-            "Accept": "application/vnd.github+json"
+            "Accept": "application/zip, application/octet-stream"
         })
         manifest_path = self.hub_dir / ".sync-manifest.json"
         try:
