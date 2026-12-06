@@ -495,10 +495,10 @@ class Handler(SimpleHTTPRequestHandler):
         commit = expected_commit or self.get_project_latest(source_branch)
         if self.get_project_latest(source_branch) != commit:
             raise RuntimeError("GitHub changed after the preview. Please preview the sync again.")
-        url = f"https://api.github.com/repos/{GITHUB_REPO}/zipball/{commit}"
+        url = f"https://github.com/{GITHUB_REPO}/archive/{commit}.zip"
         archive_data = github_download(url, timeout=90, headers={
             "User-Agent": "Website-Test-Hub/1.4",
-            "Accept": "application/vnd.github+json"
+            "Accept": "application/zip, application/octet-stream"
         })
 
         manifest_path = self.hub_dir / ".sync-manifest.json"
