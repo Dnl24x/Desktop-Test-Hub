@@ -228,7 +228,7 @@ class Handler(SimpleHTTPRequestHandler):
                 }
                 version = str(config.get("version", ""))
                 checks = [
-                    {"id": "version", "label": "Version is set", "ok": bool(re.fullmatch(r"\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?", version)), "detail": version or "No Tauri app version found."},
+                    {"id": "version", "label": "Version is set", "ok": bool(re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?", version)), "detail": version or "No Tauri app version found."},
                     {"id": "artifacts", "label": "Signed updater artifacts enabled", "ok": bundle.get("createUpdaterArtifacts") is True, "detail": "Tauri must generate signed updater bundles."},
                     {"id": "public-key", "label": "Updater public key configured", "ok": bool(updater.get("pubkey")) and "CONTENT FROM" not in str(updater.get("pubkey", "")), "detail": "The public key belongs in tauri.conf.json; the private key must never be placed here."},
                     {"id": "endpoint", "label": "Update endpoint configured", "ok": bool(updater.get("endpoints")), "detail": "Installed Wippix copies need a stable HTTPS update manifest URL."},
