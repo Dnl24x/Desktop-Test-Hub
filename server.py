@@ -207,6 +207,47 @@ class Handler(SimpleHTTPRequestHandler):
             })
             return
 
+        if path == "/api/skin-release-status":
+            try:
+                config_path = self.root / "src-tauri" / "tauri.conf.json"
+                package_path = self.root / "package.json"
+                cargo_path = self.root / "src-tauri" / "Cargo.toml"
+                main_path = self.root / "src-tauri" / "src" / "main.rs"
+                workflow_path = self.root / ".github" / "workflows" / "release.yml"
+
+                config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
+                package = json.loads(package_path.read_text(encoding="utf-8")) if package_path.is_file() else {}
+                cargo = cargo_path.read_text(encoding="utf-8") if cargo_path.is_file() else ""
+                rust_main = main_path.read_text(encoding="utf-8") if main_path.is_file() else ""
+
+                bundle = config.get("bundle", {})
+                updater = config.get("plugins", {}).get("updater", {})
+                package_dependencies = {
+                    **package.get("dependencies", {}),
+                    **package.get("devDependencies", {})
+                }
+                version = str(config.get("version", ""))
+                checks = [
+                    {"id": "version", "label": "Version is set", "ok": bool(re.fullmatch(r"\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?", version)), "detail": version or "No Tauri app version found."},
+                    {"id": "artifacts", "label": "Signed updater artifacts enabled", "ok": bundle.get("createUpdaterArtifacts") is True, "detail": "Tauri must generate signed updater bundles."},
+                    {"id": "public-key", "label": "Updater public key configured", "ok": bool(updater.get("pubkey")) and "CONTENT FROM" not in str(updater.get("pubkey", "")), "detail": "The public key belongs in tauri.conf.json; the private key must never be placed here."},
+                    {"id": "endpoint", "label": "Update endpoint configured", "ok": bool(updater.get("endpoints")), "detail": "Installed Wippix copies need a stable HTTPS update manifest URL."},
+                    {"id": "rust-plugin", "label": "Native updater plugin registered", "ok": "tauri-plugin-updater" in cargo and "tauri_plugin_updater" in rust_main, "detail": "The Rust updater plugin is not fully wired in yet."},
+                    {"id": "js-plugin", "label": "Frontend updater package installed", "ok": "@tauri-apps/plugin-updater" in package_dependencies, "detail": "The desktop UI needs the updater JavaScript API."},
+                    {"id": "release-workflow", "label": "Release build workflow exists", "ok": workflow_path.is_file(), "detail": "A release workflow must build, sign and attach the Windows update artifacts."}
+                ]
+                self.send_json(200, {
+                    "ok": True,
+                    "version": version or "Not configured",
+                    "ready": all(item["ok"] for item in checks),
+                    "checks": checks,
+                    "signing_secret": "manual",
+                    "note": "GitHub Actions secret availability cannot be verified from the local Test Hub. Keep the Tauri signing private key in GitHub Actions secrets only."
+                })
+            except Exception as error:
+                self.send_json(500, {"ok": False, "error": str(error)})
+            return
+
         if path == "/api/export":
             buffer = io.BytesIO()
             with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
