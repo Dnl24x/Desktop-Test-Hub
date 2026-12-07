@@ -26,6 +26,12 @@ Use **Backup manager** to restore a previous sync backup. **Website Test Hub upd
 
 Use **Export current project ZIP** to create a ZIP of the local project being previewed.
 
+## Wippix skin releases
+
+The **Wippix skin release** panel checks whether the local Desktop project has the pieces required for signed in-app updates: a valid app version, Tauri updater artifacts, an embedded public key, a secure update endpoint, the native and JavaScript updater plugins, and a release build workflow.
+
+This is a readiness check only. Previewing or applying a GitHub sync never publishes an update to installed Wippix copies. A release must be deliberately built and published after the updater is configured. The Tauri signing private key must be stored as a protected GitHub Actions secret and must never be committed to the repository or placed in the public app configuration.
+
 ## Privacy
 
 The server listens only on `127.0.0.1`, so it is accessible from this PC only. Project files are not uploaded automatically.
