@@ -59,6 +59,19 @@ small{color:#91a0b9}
 .preview-files{max-height:150px;overflow:auto;margin:0;padding-left:18px;color:#b9c7df;font:12px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .preview-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 
+#skin-release-panel{margin:14px 0 18px;padding:16px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(135deg,#17243a,#111a2a)}
+#skin-release-panel h2{font-size:16px;margin:0 0 5px}
+#skin-release-panel .release-intro{font-size:13px;color:#aebbd2;margin:0 0 13px}
+.release-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.release-state{font-size:12px;padding:6px 10px;border-radius:999px;background:#493a20;color:#f3d49a;border:1px solid #8b6a32}
+.release-state.ready{background:#183c31;color:#a8e5c8;border-color:#34775d}
+.release-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.release-check{padding:10px 11px;border-radius:10px;background:#0b1322;border:1px solid #ffffff12}
+.release-check strong{display:block;font-size:12px}
+.release-check small{display:block;margin-top:4px;line-height:1.45}
+.release-check .check-mark{float:right;font-size:12px}
+#release-status{font-size:12px;color:#aebbd2;margin-top:12px}
+
 /* Fullscreen preview sizing: keep the phone iframe filling its fixed device
    viewport. Do not apply the generic desktop iframe flex sizing to it. */
 .frame:fullscreen {
@@ -137,6 +150,11 @@ small{color:#91a0b9}
 <div id="update-status" role="status">Auto-update is off.</div>
 </section>
 <div id="sync-result">Sync source: Dnl24x/Desktop · main</div>
+<section id="skin-release-panel" aria-live="polite">
+  <div class="release-topline"><div><h2>Wippix skin release</h2><p class="release-intro">Check whether the current desktop project is ready to deliver signed updates to installed Wippix copies.</p></div><span class="release-state" id="release-state">Checking readiness…</span></div>
+  <div class="release-checks" id="release-checks"><small>Checking the native updater setup…</small></div>
+  <div id="release-status" role="status">Preview sync and skin publishing are separate steps. This panel only checks release readiness; it never publishes automatically.</div>
+</section>
 <section id="sync-preview" aria-live="polite"></section>
 <section id="backup-panel" aria-live="polite"><h2>Backup manager</h2><p>Previous versions saved before GitHub syncs. Restoring a backup puts those files back into your Desktop project.</p><div class="bar"><button onclick="loadBackups()">Refresh backups</button></div><div id="backup-list" class="backup-list"><small>Loading backups…</small></div><div id="backup-status" role="status"></div></section>
 <section class="device-toolbar" aria-label="Responsive device tester">
@@ -493,6 +511,31 @@ autoUpdate.addEventListener('change', () => {
     : 'Auto-update is off. Updates will only be installed when you press the button.';
   if (autoUpdate.checked) updateHub(true);
 });
+
+async function loadSkinReleaseStatus() {
+  const state = document.getElementById('release-state');
+  const checks = document.getElementById('release-checks');
+  const status = document.getElementById('release-status');
+  try {
+    const response = await fetch('/api/skin-release-status', {cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not check release readiness.');
+    state.textContent = data.ready ? 'Ready to release' : 'Setup in progress';
+    state.classList.toggle('ready', data.ready);
+    checks.innerHTML = data.checks.map(item =>
+      '<div class="release-check"><span class="check-mark">' + (item.ok ? '✓' : '○') + '</span><strong>' +
+      escapeHtml(item.label) + '</strong><small>' + escapeHtml(item.detail) + '</small></div>'
+    ).join('');
+    status.textContent = 'App version: ' + escapeHtml(data.version) + '. ' + escapeHtml(data.note) +
+      (data.ready ? ' All local checks passed; the GitHub signing secret still needs separate verification.' : ' Publishing stays unavailable until every required check passes.');
+  } catch (error) {
+    state.textContent = 'Status unavailable';
+    checks.innerHTML = '<small>' + escapeHtml(error.message) + '</small>';
+    status.textContent = 'The release-readiness check could not complete.';
+  }
+}
+
+loadSkinReleaseStatus();
 
 fetch('/api/status').then(r=>r.json()).then(s=>{
   const target = s.local_branch || 'not a named branch checkout';
