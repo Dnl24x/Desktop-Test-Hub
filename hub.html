@@ -170,14 +170,14 @@ small{color:#91a0b9}
 <button id="android-refresh" onclick="refreshAndroidDevice()">Detect phone</button>
 <button class="primary" id="android-setup" onclick="setupAndroidTools()" style="display:none">Set up USB tools</button>
 <div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<button onclick="selectAndroidProject()">Choose Wippix source folder</button>
+<button onclick="selectAndroidProject()">Choose a different source folder (optional)</button>
 <button class="primary" id="android-update" onclick="startAndroidUpdate()">↻ Update Oppo Preview</button>
 <button id="android-build" onclick="startAndroidBuild()">Build locally & install</button>
 <button onclick="toggleAndroidLiveView()">Show live phone screen</button>
 </div>
-<small id="android-project-status" style="flex-basis:100%">No Wippix source folder selected yet.</small>
+<small id="android-project-status" style="flex-basis:100%">Wippix source will be downloaded automatically from GitHub when you update.</small>
 <small id="android-build-status" style="flex-basis:100%">Local build runs on this PC; it does not wait for GitHub Actions.</small>
-<div id="android-device-help" style="flex-basis:100%;font-size:12px;color:#aebbd2">USB tools are stored in the Hub folder. Select your local Wippix Launcher checkout once to enable local builds.</div>
+<div id="android-device-help" style="flex-basis:100%;font-size:12px;color:#aebbd2">Update Oppo Preview checks GitHub for a new commit first. If needed, it downloads the source into the Hub automatically; no folder selection is required.</div>
 </section>
 <section class="device-toolbar" aria-label="Responsive device tester">
 <strong>Device tester</strong>
@@ -371,7 +371,7 @@ async function setupAndroidTools() {
 }
 async function selectAndroidProject() {
   const status=document.getElementById('android-project-status');
-  status.textContent='Choose the folder containing settings.gradle.kts…';
+  status.textContent='Choose a different Wippix source folder…';
   try {
     const response=await fetch('/api/android-project-select',{method:'POST'});
     const data=await response.json();
@@ -396,7 +396,7 @@ async function startAndroidUpdate() {
   const status=document.getElementById('android-build-status');
   button.disabled=true;
   buildButton.disabled=true;
-  status.textContent='Starting GitHub → local build → Oppo update…';
+  status.textContent='Checking GitHub for a new Wippix commit…';
   try {
     const response=await fetch('/api/android-update',{method:'POST'});
     const data=await response.json();
