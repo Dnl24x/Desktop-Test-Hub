@@ -526,10 +526,6 @@ class Handler(SimpleHTTPRequestHandler):
                 branch = git_run("branch", "--show-current")
                 if branch != "main":
                     raise RuntimeError("The Wippix checkout is on branch '" + branch + "'. Switch it to main before updating.")
-                dirty = git_run("status", "--porcelain")
-                if dirty:
-                    raise RuntimeError("The Wippix source folder has uncommitted/local changes. Commit or safely stash them before updating; nothing was overwritten.")
-
                 if not cloned_now:
                     update(message="Checking GitHub for a newer commit…", log="Fetching origin/main and comparing commit IDs.")
                     git_run("fetch", "--prune", "origin", "main")
@@ -542,8 +538,17 @@ class Handler(SimpleHTTPRequestHandler):
                             log="Local and GitHub commit: " + local_commit[:12]
                         )
                         return
-                    update(message="New GitHub commit found. Updating Wippix source…",
-                           log="Local: " + local_commit[:12] + " · GitHub: " + remote_commit[:12])
+                    # Gradle may leave untracked build output in this Hub-managed checkout.
+                    # Remove only known generated paths; never reset or overwrite source files.
+                    update(message="New GitHub commit found. Preparing the source folder…",
+                           log="Local: " + local_commit[:12] + " · GitHub: " + remote_commit[:12] + "\\nCleaning only untracked Gradle build/cache outputs.")
+                    git_run("clean", "-fd", "--", "app/build", "build", ".gradle", ".kotlin", "local.properties")
+                    dirty = git_run("status", "--porcelain", "--untracked-files=all")
+                    if dirty:
+                        changed_paths = "\\n".join(line[3:] for line in dirty.splitlines())
+                        raise RuntimeError("The Wippix checkout contains local source changes, so the update was safely stopped. No source files were overwritten. Changed paths:\\n" + changed_paths)
+                    update(message="Updating Wippix source…",
+                           log="Pulling GitHub commit " + remote_commit[:12] + ".")
                     git_run("pull", "--ff-only", "origin", "main")
                 latest = git_run("rev-parse", "--short", "HEAD")
                 update(message="Source updated to " + latest + ". Preparing incremental build…",
