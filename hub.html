@@ -35,6 +35,7 @@ iframe{display:block;width:100%;height:clamp(560px,calc(100vh - 220px),900px);bo
 @media(max-height:800px){iframe{height:clamp(520px,calc(100vh - 185px),760px)}}
 small{color:#91a0b9}
 #sync-result{min-height:20px;color:#aebbd2;font-size:13px;margin:8px 0 14px}
+.project-picker{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08;color:#c8d3e8;font-size:13px}.project-picker select{min-width:190px;padding:7px 9px;border:1px solid #ffffff25;border-radius:8px;background:#172238;color:#fff;font:inherit}.launcher-note{display:none;margin:0 0 12px;padding:10px 13px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;color:#aebbd2;font-size:12px}.launcher-mode .launcher-note{display:block}.launcher-mode #skin-release-panel,.launcher-mode .device-toolbar{display:none!important}@media(max-width:600px){.project-picker{width:100%;justify-content:space-between}.project-picker select{flex:1;min-width:0}}
 .branch-picker{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08;color:#c8d3e8;font-size:13px}
 .branch-picker select{min-width:170px;max-width:min(48vw,280px);padding:7px 9px;border:1px solid #ffffff25;border-radius:8px;background:#172238;color:#fff;font:inherit}
 @media(max-width:600px){.branch-picker{width:100%;justify-content:space-between}.branch-picker select{flex:1;min-width:0}}
@@ -136,6 +137,7 @@ small{color:#91a0b9}
 <header><div><h1>Website Test Hub</h1><p>Local preview of your actual project folder</p></div><small id="status">Connecting…</small></header>
 <main>
 <div class="bar">
+<label class="project-picker">Preview project <select id="preview-project" onchange="setPreviewProject(this.value)"><option value="desktop">Wippix Desktop</option><option value="launcher">Wippix Launcher</option></select></label>
 <label class="branch-picker">Source branch <select id="source-branch" aria-label="GitHub source branch"><option value="main">main</option></select></label>
 <button class="primary" id="sync-button" onclick="previewSyncFromGitHub()">↓ Preview GitHub sync</button>
 <a class="primary" href="/index.html" target="_blank">Open preview in new tab</a>
@@ -166,8 +168,8 @@ small{color:#91a0b9}
 <button type="button" id="rotate-device" onclick="rotatePreviewDevice()" disabled>↻ Rotate</button>
 <span class="device-info" id="device-info">Desktop · full width</span>
 </section>
-<div class="frame" id="preview-frame"><div class="framehead"><span>LIVE PROJECT PREVIEW</span><span>127.0.0.1 · local only <button class="fullscreen-button" id="fullscreen-button" onclick="togglePreviewFullscreen()">⛶ Fullscreen</button></span></div>
-<div class="preview-stage desktop-mode" id="preview-stage"><div class="device-shell" id="device-shell"><iframe id="preview" src="/index.html"></iframe></div></div></div>
+<div class="frame" id="preview-frame"><div class="framehead"><span id="preview-heading">WIPPIX DESKTOP · LIVE PREVIEW</span><span>127.0.0.1 · local only <button class="fullscreen-button" id="fullscreen-button" onclick="togglePreviewFullscreen()">⛶ Fullscreen</button></span></div>
+<div class="launcher-note" id="launcher-note">Wippix Launcher visual test view · UI experiments run here instantly. This is a browser simulator, not the native Android runtime; Android-only features still need device testing.</div><div class="preview-stage desktop-mode" id="preview-stage"><div class="device-shell" id="device-shell"><iframe id="preview" src="/index.html"></iframe></div></div></div>
 <p><small>Sync downloads files from the selected GitHub source branch into your local preview folder. Apply requires the actual Desktop Git checkout; it does not switch or push your local Git branch. Replaced files are backed up, and local-only files are left untouched.</small></p>
 </main>
 <script>
@@ -185,6 +187,16 @@ function refreshPreview() {
   document.getElementById('preview').src = previewUrl();
 }
 
+let activePreviewProject = 'desktop';
+function setPreviewProject(project) {
+  if (project !== 'desktop' && project !== 'launcher') return;
+  activePreviewProject = project;
+  document.body.classList.toggle('launcher-mode', project === 'launcher');
+  document.getElementById('preview-heading').textContent = project === 'launcher' ? 'WIPPIX LAUNCHER · LIVE DESIGN PREVIEW' : 'WIPPIX DESKTOP · LIVE PREVIEW';
+  document.getElementById('preview').src = previewUrl();
+  if (project === 'desktop') setPreviewDevice(activePreviewDevice);
+}
+
 const previewDevices = {
   iphone: {label:'iPhone', width:393, height:852},
   android: {label:'Android', width:412, height:915},
@@ -194,6 +206,7 @@ let activePreviewDevice = 'desktop';
 let previewRotated = false;
 
 function previewUrl() {
+  if (activePreviewProject === 'launcher') return '/launcher-preview.html?t=' + Date.now();
   const mode = activePreviewDevice === 'desktop' ? 'desktop' : 'mobile';
   return '/index.html?wippix-preview-device=' + mode + '&t=' + Date.now();
 }
@@ -214,6 +227,7 @@ function fitDevicePreview() {
 }
 
 function setPreviewDevice(deviceName) {
+  if (activePreviewProject === 'launcher') return;
   if (deviceName !== 'desktop' && !previewDevices[deviceName]) return;
   activePreviewDevice = deviceName;
   previewRotated = false;
@@ -253,6 +267,7 @@ function rotatePreviewDevice() {
 
 window.addEventListener('resize', fitDevicePreview);
 loadSourceBranches();
+setPreviewProject('desktop');
 
 // Fullscreen changes resize the stage independently of the normal page layout.
 const previewStageObserver = new ResizeObserver(() => {
