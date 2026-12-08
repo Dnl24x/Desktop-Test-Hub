@@ -440,26 +440,50 @@ class Handler(SimpleHTTPRequestHandler):
             raise RuntimeError("That folder is not the Wippix Launcher Gradle project. Select the folder containing settings.gradle.kts and app\\build.gradle.kts.")
         (self.hub_dir / ".android-project.json").write_text(json.dumps({"path": str(project)}, indent=2), encoding="utf-8")
 
-    def start_android_build(self):
+    def start_android_build(self, update_from_github=False):
         global android_build_state
         with android_build_lock:
             if android_build_state.get("running"):
-                return {"ok": True, "message": "A local Android build is already running."}
+                return {"ok": True, "message": "An Android update/build is already running."}
             project_info = self.android_project_status()
             if not project_info["selected"]:
                 raise RuntimeError("Choose the local Wippix Launcher source folder first.")
-            android_build_state = {"running": True, "success": None, "message": "Preparing local Android build…", "log": "", "apk": ""}
-            thread = threading.Thread(target=self.android_build_worker, args=(Path(project_info["path"]),), daemon=True)
+            android_build_state = {"running": True, "success": None, "message": "Preparing automatic Oppo update…" if update_from_github else "Preparing local Android build…", "log": "", "apk": ""}
+            thread = threading.Thread(target=self.android_build_worker, args=(Path(project_info["path"]), update_from_github), daemon=True)
             thread.start()
-        return {"ok": True, "message": "Local build started on this PC. GitHub Actions is not involved."}
+        return {"ok": True, "message": "Automatic GitHub → local build → Oppo install started." if update_from_github else "Local build started on this PC. GitHub Actions is not involved."}
 
-    def android_build_worker(self, project):
+    def android_build_worker(self, project, update_from_github=False):
         global android_build_state
         def update(**values):
             global android_build_state
             with android_build_lock:
                 android_build_state = {**android_build_state, **values}
         try:
+            if update_from_github:
+                update(message="Checking Wippix GitHub checkout…", log="Verifying the selected folder is the Wippix Launcher Git repository.")
+                git = shutil.which("git") or shutil.which("git.exe")
+                if not git:
+                    raise RuntimeError("Git for Windows was not found. Install Git for Windows, then retry.")
+                def git_run(*args):
+                    result = subprocess.run([git, "-C", str(project), *args], capture_output=True, text=True, timeout=120)
+                    if result.returncode != 0:
+                        detail = (result.stderr or result.stdout or "Git command failed.").strip()
+                        raise RuntimeError(detail)
+                    return result.stdout.strip()
+                remote = git_run("remote", "get-url", "origin").lower().replace(".git", "").rstrip("/")
+                if not (remote.endswith("github.com/dnl24x/wippix-launcher") or remote.endswith("https://github.com/dnl24x/wippix-launcher") or remote.endswith("git@github.com:dnl24x/wippix-launcher")):
+                    raise RuntimeError("The selected source folder's origin is not Dnl24x/Wippix-Launcher. Nothing was changed.")
+                branch = git_run("branch", "--show-current")
+                if branch != "main":
+                    raise RuntimeError("Your local Wippix checkout is on branch '" + branch + "'. Switch it to main before using Update Oppo Preview.")
+                dirty = git_run("status", "--porcelain")
+                if dirty:
+                    raise RuntimeError("Your Wippix source folder has uncommitted/local changes. Commit or safely stash them before updating; nothing was overwritten.")
+                update(message="Downloading latest Wippix commit from GitHub…", log="git pull --ff-only origin main")
+                git_run("pull", "--ff-only", "origin", "main")
+                latest = git_run("rev-parse", "--short", "HEAD")
+                update(message="Updated source to " + latest + ". Preparing incremental build…", log="GitHub source is now at " + latest + ".")
             update(message="Checking Java and Android SDK…")
             java = shutil.which("java")
             if not java:
@@ -476,36 +500,41 @@ class Handler(SimpleHTTPRequestHandler):
                 sdk = str(next((p for p in (local_app, program_sdk) if (p / "platforms" / "android-35").is_dir()), ""))
             if not sdk or not (Path(sdk) / "platforms" / "android-35").is_dir():
                 raise RuntimeError("Android SDK Platform 35 was not found. Open Android Studio → SDK Manager and install Android 15 / API 35.")
+            wrapper = project / ("gradlew.bat" if os.name == "nt" else "gradlew")
             gradle = shutil.which("gradle") or shutil.which("gradle.bat")
-            if not gradle:
-                gradle_root = self.hub_dir / ".android-build-tools"
-                gradle_exe = gradle_root / "gradle-8.11.1" / "bin" / "gradle.bat"
-                if not gradle_exe.is_file():
-                    update(message="Downloading Gradle 8.11.1 locally (one-time setup)…")
-                    archive_data = github_download("https://services.gradle.org/distributions/gradle-8.11.1-bin.zip", timeout=180,
-                        headers={"User-Agent": "Website-Test-Hub/1.0"})
-                    gradle_root.mkdir(parents=True, exist_ok=True)
-                    with zipfile.ZipFile(io.BytesIO(archive_data)) as archive:
-                        for info in archive.infolist():
-                            member = PurePosixPath(info.filename)
-                            if member.is_absolute() or ".." in member.parts:
-                                continue
-                            destination = (gradle_root / Path(*member.parts)).resolve()
-                            if os.path.commonpath((str(gradle_root.resolve()), str(destination))) != str(gradle_root.resolve()):
-                                continue
-                            if info.is_dir():
-                                destination.mkdir(parents=True, exist_ok=True)
-                            else:
-                                destination.parent.mkdir(parents=True, exist_ok=True)
-                                with archive.open(info) as source, destination.open("wb") as target:
-                                    shutil.copyfileobj(source, target)
-                gradle = str(gradle_exe)
+            if wrapper.is_file():
+                gradle_command = [str(wrapper), "--no-daemon", "--console=plain", "assembleDebug"]
+            else:
+                if not gradle:
+                    gradle_root = self.hub_dir / ".android-build-tools"
+                    gradle_exe = gradle_root / "gradle-8.11.1" / "bin" / "gradle.bat"
+                    if not gradle_exe.is_file():
+                        update(message="Downloading Gradle 8.11.1 locally (one-time setup)…")
+                        archive_data = github_download("https://services.gradle.org/distributions/gradle-8.11.1-bin.zip", timeout=180,
+                            headers={"User-Agent": "Website-Test-Hub/1.0"})
+                        gradle_root.mkdir(parents=True, exist_ok=True)
+                        with zipfile.ZipFile(io.BytesIO(archive_data)) as archive:
+                            for info in archive.infolist():
+                                member = PurePosixPath(info.filename)
+                                if member.is_absolute() or ".." in member.parts:
+                                    continue
+                                destination = (gradle_root / Path(*member.parts)).resolve()
+                                if os.path.commonpath((str(gradle_root.resolve()), str(destination))) != str(gradle_root.resolve()):
+                                    continue
+                                if info.is_dir():
+                                    destination.mkdir(parents=True, exist_ok=True)
+                                else:
+                                    destination.parent.mkdir(parents=True, exist_ok=True)
+                                    with archive.open(info) as source, destination.open("wb") as target:
+                                        shutil.copyfileobj(source, target)
+                    gradle = str(gradle_exe)
+                gradle_command = [gradle, "--no-daemon", "--console=plain", "assembleDebug"]
             env = os.environ.copy()
             env["JAVA_HOME"] = str(Path(java).resolve().parent.parent)
             env["ANDROID_HOME"] = sdk
             env["ANDROID_SDK_ROOT"] = sdk
             update(message="Building Wippix Launcher locally…", log="Gradle assembleDebug started.")
-            command = [gradle, "--no-daemon", "--console=plain", "assembleDebug"]
+            command = (["cmd.exe", "/c", *gradle_command] if os.name == "nt" and str(gradle_command[0]).lower().endswith((".bat", ".cmd")) else gradle_command)
             result = subprocess.run(command, cwd=str(project), env=env, capture_output=True, text=True, timeout=1800)
             output = (result.stdout or "") + "\\n" + (result.stderr or "")
             update(log=output[-12000:])
@@ -522,8 +551,15 @@ class Handler(SimpleHTTPRequestHandler):
                 installed = subprocess.run([str(adb), "-s", serial, "install", "-r", str(apk)], capture_output=True, text=True, timeout=120)
                 if installed.returncode != 0:
                     raise RuntimeError("APK built, but installation failed: " + (installed.stderr or installed.stdout).strip())
-                subprocess.run([str(adb), "-s", serial, "shell", "monkey", "-p", "com.wippix.launcher", "1"], capture_output=True, text=True, timeout=20)
-                update(running=False, success=True, message="Local build installed and launched on your phone. No GitHub APK build was needed.", apk=str(apk), log=(output + "\\n" + installed.stdout)[-12000:])
+                gradle_file = (project / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+                app_id_match = re.search(r'applicationId\\s*=\\s*["\\']([^"\\']+)["\\']', gradle_file)
+                package_id = app_id_match.group(1) if app_id_match else ""
+                if package_id:
+                    subprocess.run([str(adb), "-s", serial, "shell", "am", "force-stop", package_id], capture_output=True, text=True, timeout=20)
+                    launched = subprocess.run([str(adb), "-s", serial, "shell", "monkey", "-p", package_id, "1"], capture_output=True, text=True, timeout=20)
+                    if launched.returncode != 0:
+                        raise RuntimeError("APK installed, but launcher could not be restarted: " + (launched.stderr or launched.stdout).strip())
+                update(running=False, success=True, message=("GitHub update " + latest + " built, installed and restarted on your Oppo." if update_from_github else "Local build installed and launched on your phone. No GitHub APK build was needed."), apk=str(apk), log=(output + "\\n" + installed.stdout)[-12000:])
             else:
                 update(running=False, success=True, message="Local APK built successfully. Connect/authorise your phone, then build again to install.", apk=str(apk))
         except Exception as error:
@@ -531,7 +567,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/sync", "/api/hub-update", "/api/backup-restore", "/api/android-tools", "/api/android-project-select", "/api/android-build"):
+        if path not in ("/api/sync", "/api/hub-update", "/api/backup-restore", "/api/android-tools", "/api/android-project-select", "/api/android-build", "/api/android-update"):
             self.send_error(404)
             return
 
@@ -551,6 +587,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             if path == "/api/android-build":
                 result = self.start_android_build()
+                self.send_json(200, result)
+                return
+            if path == "/api/android-update":
+                result = self.start_android_build(update_from_github=True)
                 self.send_json(200, result)
                 return
             if path == "/api/backup-restore":
