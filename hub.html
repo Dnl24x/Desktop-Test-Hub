@@ -23,7 +23,7 @@ iframe{display:block;width:100%;height:clamp(560px,calc(100vh - 220px),900px);bo
 .device-toolbar button{padding:8px 11px;font-size:13px}
 .device-toolbar button.active{background:#4779d6;border-color:#6591e5}
 .device-info{margin-left:auto;color:#91a0b9;font-size:12px}
-.preview-stage{height:min(78vh,900px);min-height:560px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:18px;background:radial-gradient(ellipse at center,#26344b 0,#111827 70%);border-radius:0 0 15px 15px}
+.preview-stage{position:relative;height:min(78vh,900px);min-height:560px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:18px;background:radial-gradient(ellipse at center,#26344b 0,#111827 70%);border-radius:0 0 15px 15px}
 .device-shell{--device-width:393px;--device-height:852px;width:calc(var(--device-width) + 16px);height:calc(var(--device-height) + 16px);flex:0 0 auto;transform-origin:center center;border:8px solid #080b12;border-radius:34px;overflow:hidden;background:#080b12;box-shadow:0 18px 55px #000a, inset 0 0 0 1px #ffffff30;transition:width .18s,height .18s,transform .18s}
 .device-shell iframe{display:block;width:100%;height:100%;min-height:0;border:0;background:#111}
 .preview-stage.desktop-mode{padding:0;display:block;background:#111827;overflow:hidden}
@@ -408,7 +408,7 @@ async function loadAndroidProjectStatus() {
     document.getElementById('android-project-status').textContent=data.message;
   } catch(error) {}
 }
-let androidLiveActive=false, androidLiveTimer=null;
+let androidLiveActive=false, androidLiveTimer=null, androidScreenBusy=false;
 function toggleAndroidLiveView() {
   androidLiveActive=!androidLiveActive;
   const stage=document.getElementById('preview-stage');
@@ -418,7 +418,8 @@ function toggleAndroidLiveView() {
   else if(androidLiveTimer){clearInterval(androidLiveTimer);androidLiveTimer=null;}
 }
 async function refreshAndroidScreen() {
-  if(!androidLiveActive) return;
+  if(!androidLiveActive || androidScreenBusy) return;
+  androidScreenBusy=true;
   const image=document.getElementById('android-live-image');
   const message=document.getElementById('android-live-message');
   try {
@@ -433,12 +434,13 @@ async function refreshAndroidScreen() {
     image.src=url; image.dataset.url=url; image.style.display='block'; message.style.display='none';
     if(previous) URL.revokeObjectURL(previous);
   } catch(error) { image.style.display='none'; message.textContent=error.message; message.style.display='block'; }
+  finally { androidScreenBusy=false; }
 }
 refreshAndroidDevice();
 setInterval(refreshAndroidDevice, 5000);
 loadAndroidProjectStatus();
 setInterval(pollAndroidBuild,1500);
-setInterval(refreshAndroidScreen,900);
+setInterval(refreshAndroidScreen,1200);
 
 async function loadSourceBranches() {
   const select = document.getElementById("source-branch");
