@@ -171,7 +171,8 @@ small{color:#91a0b9}
 <button class="primary" id="android-setup" onclick="setupAndroidTools()" style="display:none">Set up USB tools</button>
 <div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
 <button onclick="selectAndroidProject()">Choose Wippix source folder</button>
-<button class="primary" id="android-build" onclick="startAndroidBuild()">Build locally & install</button>
+<button class="primary" id="android-update" onclick="startAndroidUpdate()">↻ Update Oppo Preview</button>
+<button id="android-build" onclick="startAndroidBuild()">Build locally & install</button>
 <button onclick="toggleAndroidLiveView()">Show live phone screen</button>
 </div>
 <small id="android-project-status" style="flex-basis:100%">No Wippix source folder selected yet.</small>
@@ -389,16 +390,41 @@ async function startAndroidBuild() {
     status.textContent=data.message;
   } catch(error) { status.textContent=error.message; button.disabled=false; }
 }
+async function startAndroidUpdate() {
+  const button=document.getElementById('android-update');
+  const buildButton=document.getElementById('android-build');
+  const status=document.getElementById('android-build-status');
+  button.disabled=true;
+  buildButton.disabled=true;
+  status.textContent='Starting GitHub → local build → Oppo update…';
+  try {
+    const response=await fetch('/api/android-update',{method:'POST'});
+    const data=await response.json();
+    if(!response.ok||!data.ok) throw new Error(data.error||'Could not start automatic Oppo update.');
+    status.textContent=data.message;
+  } catch(error) {
+    status.textContent='Oppo update could not start: '+error.message;
+    button.disabled=false;
+    buildButton.disabled=false;
+  }
+}
 async function pollAndroidBuild() {
   try {
     const response=await fetch('/api/android-build-status',{cache:'no-store'});
     const data=await response.json();
     const status=document.getElementById('android-build-status');
     const button=document.getElementById('android-build');
+    const updateButton=document.getElementById('android-update');
     status.textContent=data.message+(data.log?'\\n'+data.log.slice(-2500):'');
     button.disabled=!!data.running;
+    updateButton.disabled=!!data.running;
     if(data.success===true && !data.running) button.textContent='Build & install again';
-    else button.textContent=data.running?'Building…':'Build locally & install';
+    else button.textContent=data.running?'Working…':'Build locally & install';
+    updateButton.textContent=data.running?'Updating Oppo…':'↻ Update Oppo Preview';
+    if(data.success===true && !data.running && data.message.includes('restarted on your Oppo')) {
+      if(!androidLiveActive) toggleAndroidLiveView();
+      setTimeout(refreshAndroidScreen, 1800);
+    }
   } catch(error) {}
 }
 async function loadAndroidProjectStatus() {
