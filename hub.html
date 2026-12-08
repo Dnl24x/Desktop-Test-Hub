@@ -193,6 +193,14 @@ function setPreviewProject(project) {
   activePreviewProject = project;
   document.body.classList.toggle('launcher-mode', project === 'launcher');
   document.getElementById('preview-heading').textContent = project === 'launcher' ? 'WIPPIX LAUNCHER · LIVE DESIGN PREVIEW' : 'WIPPIX DESKTOP · LIVE PREVIEW';
+  const stage = document.getElementById('preview-stage');
+  const shell = document.getElementById('device-shell');
+  if (project === 'launcher') {
+    stage.classList.add('desktop-mode');
+    shell.style.removeProperty('--device-width');
+    shell.style.removeProperty('--device-height');
+    shell.style.transform = 'none';
+  }
   document.getElementById('preview').src = previewUrl();
   if (project === 'desktop') setPreviewDevice(activePreviewDevice);
 }
