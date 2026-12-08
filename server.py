@@ -145,6 +145,20 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path in ("/launcher-preview", "/launcher-preview.html"):
+            preview_page = self.hub_dir / "launcher-preview.html"
+            if not preview_page.is_file():
+                self.send_error(404, "Launcher preview is missing from Website Test Hub")
+                return
+            data = preview_page.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path in ("/", "/**"):
             page = self.hub_dir / "hub.html"
             if not page.is_file():
