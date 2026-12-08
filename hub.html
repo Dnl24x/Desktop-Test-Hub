@@ -331,7 +331,7 @@ async function refreshAndroidDevice() {
     setup.style.display = data.adb_ready ? 'none' : 'inline-block';
     detail.textContent = data.devices && data.devices.length
       ? data.devices.map(d => d.serial + ' · ' + d.state + (d.details ? ' · ' + d.details : '')).join(' | ')
-      : (data.adb_ready ? 'ADB is ready. Check the cable and approve the USB debugging prompt on your phone.' : 'One-time setup downloads Google's official USB debugging tools into the Hub folder.');
+      : (data.adb_ready ? 'ADB is ready. Check the cable and approve the USB debugging prompt on your phone.' : 'One-time setup downloads the official Android USB debugging tools into the Hub folder.');
   } catch (error) {
     status.textContent = 'USB check failed: ' + error.message;
   } finally {
