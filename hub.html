@@ -35,7 +35,7 @@ iframe{display:block;width:100%;height:clamp(560px,calc(100vh - 220px),900px);bo
 @media(max-height:800px){iframe{height:clamp(520px,calc(100vh - 185px),760px)}}
 small{color:#91a0b9}
 #sync-result{min-height:20px;color:#aebbd2;font-size:13px;margin:8px 0 14px}
-.project-picker{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08;color:#c8d3e8;font-size:13px}.project-picker select{min-width:190px;padding:7px 9px;border:1px solid #ffffff25;border-radius:8px;background:#172238;color:#fff;font:inherit}.launcher-note{display:none;margin:0 0 12px;padding:10px 13px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;color:#aebbd2;font-size:12px}.launcher-mode .launcher-note{display:block}.launcher-mode #skin-release-panel,.launcher-mode .device-toolbar{display:none!important}@media(max-width:600px){.project-picker{width:100%;justify-content:space-between}.project-picker select{flex:1;min-width:0}}
+.project-picker{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08;color:#c8d3e8;font-size:13px}.project-picker select{min-width:190px;padding:7px 9px;border:1px solid #ffffff25;border-radius:8px;background:#172238;color:#fff;font:inherit}.launcher-note{display:none;margin:0 0 12px;padding:10px 13px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;color:#aebbd2;font-size:12px}.launcher-mode .launcher-note{display:block}.launcher-mode #skin-release-panel,.launcher-mode .device-toolbar,.launcher-mode .branch-picker,.launcher-mode #sync-button,.launcher-mode #open-desktop-preview,.launcher-mode #export-project,.launcher-mode #backup-button,.launcher-mode #sync-result,.launcher-mode #sync-preview{display:none!important}@media(max-width:600px){.project-picker{width:100%;justify-content:space-between}.project-picker select{flex:1;min-width:0}}
 .branch-picker{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08;color:#c8d3e8;font-size:13px}
 .branch-picker select{min-width:170px;max-width:min(48vw,280px);padding:7px 9px;border:1px solid #ffffff25;border-radius:8px;background:#172238;color:#fff;font:inherit}
 @media(max-width:600px){.branch-picker{width:100%;justify-content:space-between}.branch-picker select{flex:1;min-width:0}}
@@ -138,12 +138,12 @@ small{color:#91a0b9}
 <main>
 <div class="bar">
 <label class="project-picker">Preview project <select id="preview-project" onchange="setPreviewProject(this.value)"><option value="desktop">Wippix Desktop</option><option value="launcher">Wippix Launcher</option></select></label>
-<label class="branch-picker">Source branch <select id="source-branch" aria-label="GitHub source branch"><option value="main">main</option></select></label>
+<label class="branch-picker">Desktop sync branch <select id="source-branch" aria-label="GitHub source branch"><option value="main">main</option></select></label>
 <button class="primary" id="sync-button" onclick="previewSyncFromGitHub()">↓ Preview GitHub sync</button>
-<a class="primary" href="/index.html" target="_blank">Open preview in new tab</a>
-<a href="/api/export">Export current project ZIP</a>
+<a class="primary" id="open-desktop-preview" href="/index.html" target="_blank">Open Desktop preview in new tab</a>
+<a id="export-project" href="/api/export">Export Desktop project ZIP</a>
 <button onclick="refreshPreview()">Refresh preview</button>
-<button onclick="loadBackups()">Backup manager</button>
+<button id="backup-button" onclick="loadBackups()">Desktop backup manager</button>
 </div>
 <section class="update-panel" aria-label="Website Test Hub updates">
 <div><strong>Website Test Hub updates</strong><small id="version-label">Checking installed version…</small></div>
