@@ -300,7 +300,7 @@ class Handler(SimpleHTTPRequestHandler):
                     raise RuntimeError("The selected device is not currently connected.")
                 shot = subprocess.run([str(adb), "-s", serial, "exec-out", "screencap", "-p"],
                     capture_output=True, timeout=8)
-                if shot.returncode != 0 or not shot.stdout.startswith(b"\\x89PNG"):
+                if shot.returncode != 0 or not shot.stdout.startswith(b"\x89PNG"):
                     raise RuntimeError((shot.stderr.decode("utf-8", "replace") or "Could not capture phone screen.").strip())
                 self.send_response(200)
                 self.send_header("Content-Type", "image/png")
