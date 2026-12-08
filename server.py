@@ -85,6 +85,10 @@ HUB_EXCLUDED = {".git", "__pycache__", ".hub-backups", ".sync-backups"}
 EXCLUDED = {".git", "node_modules", "target", ".sync-backups"}
 
 
+android_build_lock = threading.Lock()
+android_build_state = {"running": False, "success": None, "message": "No local build started yet.", "log": "", "apk": ""}
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, root=None, hub_dir=None, **kwargs):
         self.root = Path(root).resolve()
@@ -282,6 +286,40 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(500, {"ok": False, "error": str(error)})
             return
 
+        if path == "/api/android-screen":
+            try:
+                adb = self.find_adb()
+                if not adb:
+                    raise RuntimeError("ADB is not installed.")
+                devices = [d for d in self.android_device_status()["devices"] if d["state"] == "device"]
+                if not devices:
+                    raise RuntimeError("No authorised Android device is connected.")
+                query = parse_qs(urlparse(self.path).query)
+                serial = query.get("serial", [devices[0]["serial"]])[0]
+                if serial not in [d["serial"] for d in devices]:
+                    raise RuntimeError("The selected device is not currently connected.")
+                shot = subprocess.run([str(adb), "-s", serial, "exec-out", "screencap", "-p"],
+                    capture_output=True, timeout=8)
+                if shot.returncode != 0 or not shot.stdout.startswith(b"\\x89PNG"):
+                    raise RuntimeError((shot.stderr.decode("utf-8", "replace") or "Could not capture phone screen.").strip())
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+                self.send_header("Content-Length", str(len(shot.stdout)))
+                self.end_headers()
+                self.wfile.write(shot.stdout)
+            except Exception as error:
+                self.send_json(503, {"ok": False, "error": str(error)})
+            return
+
+        if path == "/api/android-project":
+            self.send_json(200, self.android_project_status())
+            return
+
+        if path == "/api/android-build-status":
+            self.send_json(200, android_build_state)
+            return
+
         if path == "/api/status":
             target_status = self.local_sync_target_status()
             self.send_json(200, {
@@ -368,9 +406,132 @@ class Handler(SimpleHTTPRequestHandler):
     def get_hub_latest(self):
         return self.github_latest_commit(HUB_REPO, HUB_BRANCH)
 
+
+    def android_project_status(self):
+        config = self.hub_dir / ".android-project.json"
+        project = None
+        if config.is_file():
+            try:
+                candidate = Path(json.loads(config.read_text(encoding="utf-8")).get("path", "")).resolve()
+                if (candidate / "settings.gradle.kts").is_file() and (candidate / "app" / "build.gradle.kts").is_file():
+                    project = candidate
+            except Exception:
+                project = None
+        return {"ok": True, "selected": bool(project), "path": str(project) if project else "",
+                "message": str(project) if project else "Choose the local Wippix Launcher source folder once."}
+
+    def select_android_project(self):
+        if os.name != "nt":
+            raise RuntimeError("Folder selection currently supports Windows.")
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            selected = filedialog.askdirectory(title="Select your Wippix Launcher source folder", mustexist=True)
+            root.destroy()
+        except Exception as error:
+            raise RuntimeError("Could not open the Windows folder picker: " + str(error))
+        if not selected:
+            raise RuntimeError("Folder selection cancelled.")
+        project = Path(selected).resolve()
+        if not (project / "settings.gradle.kts").is_file() or not (project / "app" / "build.gradle.kts").is_file():
+            raise RuntimeError("That folder is not the Wippix Launcher Gradle project. Select the folder containing settings.gradle.kts and app\\build.gradle.kts.")
+        (self.hub_dir / ".android-project.json").write_text(json.dumps({"path": str(project)}, indent=2), encoding="utf-8")
+
+    def start_android_build(self):
+        global android_build_state
+        with android_build_lock:
+            if android_build_state.get("running"):
+                return {"ok": True, "message": "A local Android build is already running."}
+            project_info = self.android_project_status()
+            if not project_info["selected"]:
+                raise RuntimeError("Choose the local Wippix Launcher source folder first.")
+            android_build_state = {"running": True, "success": None, "message": "Preparing local Android build…", "log": "", "apk": ""}
+            thread = threading.Thread(target=self.android_build_worker, args=(Path(project_info["path"]),), daemon=True)
+            thread.start()
+        return {"ok": True, "message": "Local build started on this PC. GitHub Actions is not involved."}
+
+    def android_build_worker(self, project):
+        global android_build_state
+        def update(**values):
+            global android_build_state
+            with android_build_lock:
+                android_build_state = {**android_build_state, **values}
+        try:
+            update(message="Checking Java and Android SDK…")
+            java = shutil.which("java")
+            if not java:
+                java_home = os.environ.get("JAVA_HOME", "")
+                candidates = [Path(java_home) / "bin" / "java.exe"] if java_home else []
+                candidates += [Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Android" / "Android Studio" / "jbr" / "bin" / "java.exe"]
+                java = next((str(p) for p in candidates if p.is_file()), None)
+            if not java:
+                raise RuntimeError("Java 17 was not found. Install Android Studio (which includes Java 17), then retry.")
+            sdk = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")
+            if not sdk:
+                local_app = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk"
+                program_sdk = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Android" / "Sdk"
+                sdk = str(next((p for p in (local_app, program_sdk) if (p / "platforms" / "android-35").is_dir()), ""))
+            if not sdk or not (Path(sdk) / "platforms" / "android-35").is_dir():
+                raise RuntimeError("Android SDK Platform 35 was not found. Open Android Studio → SDK Manager and install Android 15 / API 35.")
+            gradle = shutil.which("gradle") or shutil.which("gradle.bat")
+            if not gradle:
+                gradle_root = self.hub_dir / ".android-build-tools"
+                gradle_exe = gradle_root / "gradle-8.11.1" / "bin" / "gradle.bat"
+                if not gradle_exe.is_file():
+                    update(message="Downloading Gradle 8.11.1 locally (one-time setup)…")
+                    archive_data = github_download("https://services.gradle.org/distributions/gradle-8.11.1-bin.zip", timeout=180,
+                        headers={"User-Agent": "Website-Test-Hub/1.0"})
+                    gradle_root.mkdir(parents=True, exist_ok=True)
+                    with zipfile.ZipFile(io.BytesIO(archive_data)) as archive:
+                        for info in archive.infolist():
+                            member = PurePosixPath(info.filename)
+                            if member.is_absolute() or ".." in member.parts:
+                                continue
+                            destination = (gradle_root / Path(*member.parts)).resolve()
+                            if os.path.commonpath((str(gradle_root.resolve()), str(destination))) != str(gradle_root.resolve()):
+                                continue
+                            if info.is_dir():
+                                destination.mkdir(parents=True, exist_ok=True)
+                            else:
+                                destination.parent.mkdir(parents=True, exist_ok=True)
+                                with archive.open(info) as source, destination.open("wb") as target:
+                                    shutil.copyfileobj(source, target)
+                gradle = str(gradle_exe)
+            env = os.environ.copy()
+            env["JAVA_HOME"] = str(Path(java).resolve().parent.parent)
+            env["ANDROID_HOME"] = sdk
+            env["ANDROID_SDK_ROOT"] = sdk
+            update(message="Building Wippix Launcher locally…", log="Gradle assembleDebug started.")
+            command = [gradle, "--no-daemon", "--console=plain", "assembleDebug"]
+            result = subprocess.run(command, cwd=str(project), env=env, capture_output=True, text=True, timeout=1800)
+            output = (result.stdout or "") + "\\n" + (result.stderr or "")
+            update(log=output[-12000:])
+            if result.returncode != 0:
+                raise RuntimeError("Gradle build failed. See the build log below.")
+            apk = project / "app" / "build" / "outputs" / "apk" / "debug" / "app-debug.apk"
+            if not apk.is_file():
+                raise RuntimeError("Gradle reported success but the debug APK was not found.")
+            devices = [d for d in self.android_device_status()["devices"] if d["state"] == "device"]
+            if devices:
+                adb = self.find_adb()
+                serial = devices[0]["serial"]
+                update(message="Build complete. Installing APK on " + serial + "…", apk=str(apk))
+                installed = subprocess.run([str(adb), "-s", serial, "install", "-r", str(apk)], capture_output=True, text=True, timeout=120)
+                if installed.returncode != 0:
+                    raise RuntimeError("APK built, but installation failed: " + (installed.stderr or installed.stdout).strip())
+                subprocess.run([str(adb), "-s", serial, "shell", "monkey", "-p", "com.wippix.launcher", "1"], capture_output=True, text=True, timeout=20)
+                update(running=False, success=True, message="Local build installed and launched on your phone. No GitHub APK build was needed.", apk=str(apk), log=(output + "\\n" + installed.stdout)[-12000:])
+            else:
+                update(running=False, success=True, message="Local APK built successfully. Connect/authorise your phone, then build again to install.", apk=str(apk))
+        except Exception as error:
+            update(running=False, success=False, message=str(error))
+
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/sync", "/api/hub-update", "/api/backup-restore", "/api/android-tools"):
+        if path not in ("/api/sync", "/api/hub-update", "/api/backup-restore", "/api/android-tools", "/api/android-project-select", "/api/android-build"):
             self.send_error(404)
             return
 
@@ -383,6 +544,14 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/api/android-tools":
                 status = self.install_android_platform_tools()
                 self.send_json(200, status)
+                return
+            if path == "/api/android-project-select":
+                self.select_android_project()
+                self.send_json(200, {"ok": True, **self.android_project_status()})
+                return
+            if path == "/api/android-build":
+                result = self.start_android_build()
+                self.send_json(200, result)
                 return
             if path == "/api/backup-restore":
                 length = int(self.headers.get("Content-Length", "0") or "0")
