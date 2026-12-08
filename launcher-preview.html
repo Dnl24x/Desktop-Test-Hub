@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d"><title>Wippix Launcher Preview · Website Test Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#08090d;--panel:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--muted:#a6a8b2;--accent:#9bbcff;--island-w:126px;--island-h:36px;--dock-gap:13px;--glass:rgba(255,255,255,.15);--radius:30px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#25324b 0,#111521 38%,#08090d 75%);color:#f7f7fb;font:14px/1.4 Inter,system-ui,sans-serif;min-height:100vh}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#090b10aa;backdrop-filter:blur(24px);position:sticky;top:0;z-index:5}
+.brand{font-weight:750;letter-spacing:.2px}.brand span{color:#9bbcff}.status{color:#9ea3b2;font-size:12px}
+main{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:24px;max-width:1100px;margin:24px auto;padding:0 18px}
+.controls{background:#11141de8;border:1px solid var(--line);border-radius:24px;padding:18px;height:max-content;box-shadow:0 20px 70px #0005}
+h2{font-size:17px;margin:0 0 14px}h3{font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:#aeb6c9;margin:22px 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab,.action{border:1px solid var(--line);background:#ffffff0a;color:#dfe5f2;border-radius:12px;padding:9px 11px;font:inherit;cursor:pointer}.tab.active{background:#9bbcff24;border-color:#9bbcff88;color:#dce9ff}
+.field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:13px 0}.field label{color:#d9dce5}.field output{color:#aebbd5;font-variant-numeric:tabular-nums}input[type=range]{grid-column:1/-1;width:100%;accent-color:#a9c4ff}
+select{background:#202533;color:white;border:1px solid var(--line);border-radius:9px;padding:7px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.action.primary{background:#dce8ff;color:#101827;border-color:transparent;font-weight:700}
+.preview-wrap{display:flex;justify-content:center;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.phone{width:min(360px,100%);aspect-ratio:9/19.5;border:7px solid #292d36;border-radius:43px;overflow:hidden;position:relative;background:linear-gradient(155deg,#293c5b 0%,#18263d 42%,#111827 72%,#070a11);box-shadow:0 30px 100px #0009,inset 0 0 0 1px #ffffff25}
+.phone:before{content:"";position:absolute;width:70%;height:55%;left:15%;top:20%;background:radial-gradient(ellipse,#8da9d455,transparent 68%);filter:blur(20px)}
+.phone:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#ffffff0c 48%,transparent 68%);pointer-events:none}
+.statusbar{position:absolute;top:13px;left:20px;right:20px;display:flex;justify-content:space-between;font-size:11px;z-index:2}
+.island{position:absolute;z-index:3;top:9px;left:50%;transform:translateX(-50%);width:var(--island-w);height:var(--island-h);border-radius:999px;background:#000;display:flex;align-items:center;padding:0 10px;gap:9px;overflow:hidden;box-shadow:0 2px 12px #0008;transition:width .42s cubic-bezier(.2,.9,.2,1.15),height .42s cubic-bezier(.2,.9,.2,1.15),border-radius .35s}
+.island.expanded{width:min(310px,calc(100% - 34px));height:83px;border-radius:27px}
+.island .appdot{width:28px;height:28px;border-radius:9px;background:linear-gradient(145deg,#75a9ff,#795fe6);display:none;align-items:center;justify-content:center;font-size:14px;flex:none}
+.island.expanded .appdot{display:flex}.islandcopy{min-width:0;display:none}.island.expanded .islandcopy{display:block}.islandcopy strong,.islandcopy span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.islandcopy strong{font-size:12px}.islandcopy span{font-size:11px;color:#b5b8c2;margin-top:3px}.idle-dot{width:5px;height:5px;background:#242424;border-radius:50%;margin:auto}
+.clock{position:absolute;top:22%;width:100%;text-align:center;font-size:46px;font-weight:250;letter-spacing:-2px;text-shadow:0 2px 22px #0005}.date{font-size:13px;letter-spacing:0;color:#e1e8f4}
+.icons{position:absolute;top:44%;left:20px;right:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 12px}.app{text-align:center;font-size:10px;color:#f1f3f8}.app i{display:flex;width:48px;height:48px;border-radius:15px;margin:0 auto 5px;align-items:center;justify-content:center;font-style:normal;font-size:23px;background:linear-gradient(145deg,#ffffffd9,#ffffff35);box-shadow:inset 0 1px 1px #fff8,0 5px 15px #0003}
+.dock{position:absolute;bottom:12px;left:12px;right:12px;height:75px;border:1px solid #ffffff30;border-radius:25px;background:var(--glass);backdrop-filter:blur(28px) saturate(1.5);display:flex;align-items:center;justify-content:center;gap:var(--dock-gap);box-shadow:inset 0 1px 1px #ffffff35,0 10px 30px #0004}
+.dock i{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:23px;background:linear-gradient(145deg,#ffffffed,#ffffff45);box-shadow:inset 0 1px 1px #fff9}
+.cc{position:absolute;inset:0;z-index:4;padding:55px 17px 20px;background:#10131bdb;backdrop-filter:blur(32px);display:none}.cc.show{display:block}.ccgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{height:72px;border-radius:19px;background:#ffffff1b;border:1px solid #ffffff1c;padding:12px;font-size:12px}.tile b{display:block;font-size:19px;margin-bottom:5px}.brightness{height:42px;border-radius:20px;background:linear-gradient(90deg,#fff,#ffffff66);margin-top:12px}
+.settings-preview{position:absolute;inset:0;z-index:4;background:#10131bfa;display:none;padding:55px 17px 15px}.settings-preview.show{display:block}.settings-preview h4{font-size:24px;margin:10px 0 20px}.setting-row{padding:15px;border-bottom:1px solid #ffffff18;color:#e8eaf1}
+.hint{max-width:350px;color:#aab0bf;font-size:12px;text-align:center;margin:8px auto}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:14px auto}.preview-wrap{order:-1}.controls{padding:15px}.phone{width:min(330px,100%)}header{height:52px}}
+</style>
+</head>
+<body>
+<header><div class="brand">WIPPIX <span>LAUNCHER PREVIEW</span></div><div class="status" id="status">Local preview · changes apply instantly</div></header>
+<main>
+<section class="controls">
+<h2>Live design controls</h2>
+<div class="tabs" id="tabs"><button class="tab active" data-tab="island">Island</button><button class="tab" data-tab="dock">Dock</button><button class="tab" data-tab="control">Control Centre</button><button class="tab" data-tab="settings">Settings</button></div>
+<div id="panel"></div>
+<div class="actions"><button class="action primary" id="save">Save design</button><button class="action" id="export">Export JSON</button><button class="action" id="reset">Reset</button></div>
+<input id="importFile" type="file" accept="application/json" hidden>
+<div class="actions"><button class="action" id="import">Import design</button></div>
+<p class="hint">This preview is built into Website Test Hub. It is a browser-based design simulator, not the native Android runtime. Saved designs stay in this browser; Android-only behaviour still needs device testing.</p>
+</section>
+<section class="preview-wrap">
+<div>
+<div class="phone" id="phone">
+<div class="statusbar"><span>9:41</span><span>● ● ▰</span></div>
+<div class="island" id="island"><div class="idle-dot"></div><div class="appdot" id="appdot">✉</div><div class="islandcopy"><strong id="ntitle">New message</strong><span id="nbody">A message preview appears here</span></div></div>
+<div class="clock">9:41<div class="date">Tuesday, December 8</div></div>
+<div class="icons"><div class="app"><i>☀</i>Photos</div><div class="app"><i>◉</i>Camera</div><div class="app"><i>✉</i>Mail</div><div class="app"><i>♫</i>Music</div><div class="app"><i>◈</i>Maps</div><div class="app"><i>⚙</i>Settings</div><div class="app"><i>◍</i>Weather</div><div class="app"><i>▣</i>Files</div></div>
+<div class="dock" id="dock"><i>☎</i><i>◉</i><i>✉</i><i>◎</i></div>
+<div class="cc" id="cc"><div class="ccgrid"><div class="tile"><b>◉</b>Connectivity</div><div class="tile"><b>♫</b>Music</div><div class="tile"><b>⌁</b>Focus</div><div class="tile"><b>☾</b>Dark Mode</div></div><div class="brightness"></div><div class="brightness" style="width:75%;opacity:.65"></div></div>
+<div class="settings-preview" id="settingsPreview"><h4>Settings</h4><div class="setting-row">Airplane Mode　　Off</div><div class="setting-row">Wi-Fi　　Connected</div><div class="setting-row">Bluetooth　　On</div><div class="setting-row">Notifications</div><div class="setting-row">Display & Brightness</div><div class="setting-row">Wallpaper</div></div>
+</div>
+<div class="actions" style="justify-content:center"><button class="action" id="idle">Idle</button><button class="action" id="notify">Notification</button><button class="action" id="charge">Charging</button><button class="action" id="ccshow">Control Centre</button><button class="action" id="settingsShow">Settings</button></div>
+<p class="hint">Tap the preview buttons to test states and transitions.</p>
+</div>
+</section>
+</main>
+<script>
+const defaults={islandWidth:126,islandHeight:36,expandedWidth:310,expandedHeight:83,top:9,dockGap:13,dockOpacity:15,dockRadius:25,glassBlur:28,ccRadius:19,animation:420,wallpaper:1};
+let cfg={...defaults},tab='island';
+const $=id=>document.getElementById(id);
+function slider(label,key,min,max,unit=''){return '<div class="field"><label>'+label+'</label><output id="v-'+key+'">'+cfg[key]+unit+'</output><input type="range" min="'+min+'" max="'+max+'" value="'+cfg[key]+'" data-key="'+key+'" data-unit="'+unit+'"></div>'}
+function renderPanel(){
+let html='';
+if(tab==='island') html='<h3>Dynamic Island</h3>'+slider('Idle width','islandWidth',90,190,'px')+slider('Idle height','islandHeight',25,55,'px')+slider('Expanded width','expandedWidth',240,340,'px')+slider('Expanded height','expandedHeight',65,125,'px')+slider('Top position','top',0,35,'px')+slider('Animation speed','animation',180,800,'ms');
+if(tab==='dock') html='<h3>Dock appearance</h3>'+slider('Icon spacing','dockGap',4,25,'px')+slider('Glass opacity','dockOpacity',5,35,'%')+slider('Corner radius','dockRadius',12,38,'px')+slider('Glass blur','glassBlur',4,40,'px');
+if(tab==='control') html='<h3>Control Centre preview</h3>'+slider('Tile corner radius','ccRadius',10,30,'px')+'<p class="hint">Use the Control Centre preview button to inspect the layout on the phone.</p>';
+if(tab==='settings') html='<h3>Settings preview</h3><p class="hint">Preview the iOS-inspired Settings layout. Native Android settings remain separate.</p>';
+$('panel').innerHTML=html;
+$('panel').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{cfg[el.dataset.key]=Number(el.value);$('v-'+el.dataset.key).textContent=el.value+el.dataset.unit;apply()}));
+}
+function apply(){
+let r=document.documentElement.style;
+r.setProperty('--island-w',cfg.islandWidth+'px');r.setProperty('--island-h',cfg.islandHeight+'px');r.setProperty('--dock-gap',cfg.dockGap+'px');r.setProperty('--glass','rgba(255,255,255,'+(cfg.dockOpacity/100)+')');r.setProperty('--radius',cfg.dockRadius+'px');
+$('island').style.top=cfg.top+'px';$('dock').style.borderRadius=cfg.dockRadius+'px';$('dock').style.backdropFilter='blur('+cfg.glassBlur+'px) saturate(1.5)';$('cc').querySelectorAll('.tile').forEach(x=>x.style.borderRadius=cfg.ccRadius+'px');$('island').style.transitionDuration=cfg.animation+'ms';
+}
+function state(s){$('island').classList.toggle('expanded',s!=='idle');$('island').querySelector('.idle-dot').style.display=s==='idle'?'block':'none';$('ntitle').textContent=s==='charge'?'Charging':'New message';$('nbody').textContent=s==='charge'?'Battery charging · 82%':'Your notification preview appears here';$('appdot').textContent=s==='charge'?'ϟ':'✉';}
+$('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));renderPanel()});
+$('idle').onclick=()=>state('idle');$('notify').onclick=()=>state('notify');$('charge').onclick=()=>state('charge');
+$('ccshow').onclick=()=>{$('cc').classList.toggle('show');$('settingsPreview').classList.remove('show')};
+$('settingsShow').onclick=()=>{$('settingsPreview').classList.toggle('show');$('cc').classList.remove('show')};
+$('save').onclick=()=>{localStorage.setItem('wippix-live-lab',JSON.stringify(cfg));$('status').textContent='Saved in this browser'};
+$('reset').onclick=()=>{cfg={...defaults};localStorage.removeItem('wippix-live-lab');renderPanel();apply();state('idle');$('status').textContent='Design reset'};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({format:'wippix-design-v1',...cfg},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wippix-design.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());cfg={...defaults,...x};renderPanel();apply();$('status').textContent='Design imported'}catch{$('status').textContent='Could not read design file'}};
+try{cfg={...defaults,...JSON.parse(localStorage.getItem('wippix-live-lab')||'{}')}}catch{}
+renderPanel();apply();
+</script>
+<!-- Embedded in Website Test Hub -->
+</body></html>
