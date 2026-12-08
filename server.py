@@ -408,17 +408,27 @@ class Handler(SimpleHTTPRequestHandler):
 
 
     def android_project_status(self):
+        """Use a saved project when valid; otherwise use the Hub-managed checkout."""
         config = self.hub_dir / ".android-project.json"
         project = None
+        source = ""
         if config.is_file():
             try:
                 candidate = Path(json.loads(config.read_text(encoding="utf-8")).get("path", "")).resolve()
                 if (candidate / "settings.gradle.kts").is_file() and (candidate / "app" / "build.gradle.kts").is_file():
-                    project = candidate
+                    project, source = candidate, "saved local folder"
             except Exception:
                 project = None
-        return {"ok": True, "selected": bool(project), "path": str(project) if project else "",
-                "message": str(project) if project else "Choose the local Wippix Launcher source folder once."}
+        if project is None:
+            managed = (self.hub_dir / ".wippix-launcher-source").resolve()
+            if (managed / "settings.gradle.kts").is_file() and (managed / "app" / "build.gradle.kts").is_file():
+                project, source = managed, "Hub-managed GitHub checkout"
+        return {
+            "ok": True, "selected": bool(project), "path": str(project) if project else "",
+            "source": source,
+            "message": ("Using " + source + ": " + str(project)) if project else
+                       "No folder needed — Update Oppo Preview will download Wippix Launcher from GitHub automatically."
+        }
 
     def select_android_project(self):
         if os.name != "nt":
@@ -446,12 +456,30 @@ class Handler(SimpleHTTPRequestHandler):
             if android_build_state.get("running"):
                 return {"ok": True, "message": "An Android update/build is already running."}
             project_info = self.android_project_status()
-            if not project_info["selected"]:
-                raise RuntimeError("Choose the local Wippix Launcher source folder first.")
-            android_build_state = {"running": True, "success": None, "message": "Preparing automatic Oppo update…" if update_from_github else "Preparing local Android build…", "log": "", "apk": ""}
-            thread = threading.Thread(target=self.android_build_worker, args=(Path(project_info["path"]), update_from_github), daemon=True)
+            if project_info["selected"]:
+                project = Path(project_info["path"])
+                managed_checkout = project_info.get("source") == "Hub-managed GitHub checkout"
+            elif update_from_github:
+                project = (self.hub_dir / ".wippix-launcher-source").resolve()
+                managed_checkout = True
+            else:
+                raise RuntimeError("Use Update Oppo Preview to download the Wippix source automatically, or choose a local source folder.")
+            android_build_state = {
+                "running": True, "success": None,
+                "message": "Checking GitHub for a new Wippix commit…" if update_from_github else "Preparing local Android build…",
+                "log": "", "apk": ""
+            }
+            thread = threading.Thread(
+                target=self.android_build_worker,
+                args=(project, update_from_github, managed_checkout),
+                daemon=True
+            )
             thread.start()
-        return {"ok": True, "message": "Automatic GitHub → local build → Oppo install started." if update_from_github else "Local build started on this PC. GitHub Actions is not involved."}
+        return {
+            "ok": True,
+            "message": "Checking GitHub for a new commit; if one exists, it will be built and installed on your Oppo." if update_from_github
+                      else "Local build started on this PC. GitHub Actions is not involved."
+        }
 
     def android_build_worker(self, project, update_from_github=False, managed_checkout=False):
         global android_build_state
