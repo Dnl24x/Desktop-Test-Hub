@@ -453,7 +453,7 @@ class Handler(SimpleHTTPRequestHandler):
             thread.start()
         return {"ok": True, "message": "Automatic GitHub → local build → Oppo install started." if update_from_github else "Local build started on this PC. GitHub Actions is not involved."}
 
-    def android_build_worker(self, project, update_from_github=False):
+    def android_build_worker(self, project, update_from_github=False, managed_checkout=False):
         global android_build_state
         def update(**values):
             global android_build_state
@@ -464,29 +464,63 @@ class Handler(SimpleHTTPRequestHandler):
                 connected = [d for d in self.android_device_status()["devices"] if d["state"] == "device"]
                 if not connected:
                     raise RuntimeError("Your Oppo is not connected and authorised over USB. Connect it before starting Update Oppo Preview.")
-                update(message="Checking Wippix GitHub checkout…", log="Verifying the selected folder is the Wippix Launcher Git repository.")
+                update(message="Checking GitHub for a new Wippix commit…", log="Repository: Dnl24x/Wippix-Launcher · branch: main")
                 git = shutil.which("git") or shutil.which("git.exe")
                 if not git:
                     raise RuntimeError("Git for Windows was not found. Install Git for Windows, then retry.")
+                cloned_now = False
+                if managed_checkout:
+                    project.parent.mkdir(parents=True, exist_ok=True)
+                    if not (project / ".git").is_dir():
+                        if project.exists() and any(project.iterdir()):
+                            raise RuntimeError("The Hub-managed Wippix folder exists but is not a Git checkout. Rename or remove that folder, then retry.")
+                        clone = subprocess.run(
+                            [git, "clone", "--depth", "1", "--branch", "main",
+                             "https://github.com/Dnl24x/Wippix-Launcher.git", str(project)],
+                            capture_output=True, text=True, timeout=300
+                        )
+                        if clone.returncode != 0:
+                            raise RuntimeError("Could not download Wippix Launcher from GitHub: " + (clone.stderr or clone.stdout).strip())
+                        cloned_now = True
+
                 def git_run(*args):
-                    result = subprocess.run([git, "-C", str(project), *args], capture_output=True, text=True, timeout=120)
+                    result = subprocess.run([git, "-C", str(project), *args], capture_output=True, text=True, timeout=180)
                     if result.returncode != 0:
                         detail = (result.stderr or result.stdout or "Git command failed.").strip()
                         raise RuntimeError(detail)
                     return result.stdout.strip()
+
+                if not (project / "settings.gradle.kts").is_file() or not (project / "app" / "build.gradle.kts").is_file():
+                    raise RuntimeError("The Wippix source does not contain the expected Android Gradle project.")
                 remote = git_run("remote", "get-url", "origin").lower().replace(".git", "").rstrip("/")
-                if not (remote.endswith("github.com/dnl24x/wippix-launcher") or remote.endswith("https://github.com/dnl24x/wippix-launcher") or remote.endswith("git@github.com:dnl24x/wippix-launcher")):
+                if "github.com/dnl24x/wippix-launcher" not in remote:
                     raise RuntimeError("The selected source folder's origin is not Dnl24x/Wippix-Launcher. Nothing was changed.")
                 branch = git_run("branch", "--show-current")
                 if branch != "main":
-                    raise RuntimeError("Your local Wippix checkout is on branch '" + branch + "'. Switch it to main before using Update Oppo Preview.")
+                    raise RuntimeError("The Wippix checkout is on branch '" + branch + "'. Switch it to main before updating.")
                 dirty = git_run("status", "--porcelain")
                 if dirty:
-                    raise RuntimeError("Your Wippix source folder has uncommitted/local changes. Commit or safely stash them before updating; nothing was overwritten.")
-                update(message="Downloading latest Wippix commit from GitHub…", log="git pull --ff-only origin main")
-                git_run("pull", "--ff-only", "origin", "main")
+                    raise RuntimeError("The Wippix source folder has uncommitted/local changes. Commit or safely stash them before updating; nothing was overwritten.")
+
+                if not cloned_now:
+                    update(message="Checking GitHub for a newer commit…", log="Fetching origin/main and comparing commit IDs.")
+                    git_run("fetch", "--prune", "origin", "main")
+                    local_commit = git_run("rev-parse", "HEAD")
+                    remote_commit = git_run("rev-parse", "origin/main")
+                    if local_commit == remote_commit:
+                        update(
+                            running=False, success=True,
+                            message="Wippix is already up to date. No new GitHub commit was found, so no build or reinstall was needed.",
+                            log="Local and GitHub commit: " + local_commit[:12]
+                        )
+                        return
+                    update(message="New GitHub commit found. Updating Wippix source…",
+                           log="Local: " + local_commit[:12] + " · GitHub: " + remote_commit[:12])
+                    git_run("pull", "--ff-only", "origin", "main")
                 latest = git_run("rev-parse", "--short", "HEAD")
-                update(message="Updated source to " + latest + ". Preparing incremental build…", log="GitHub source is now at " + latest + ".")
+                update(message="Source updated to " + latest + ". Preparing incremental build…",
+                       log="Wippix source is now at commit " + latest + ".")
+
             update(message="Checking Java and Android SDK…")
             java = shutil.which("java")
             if not java:
