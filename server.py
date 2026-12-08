@@ -549,15 +549,66 @@ class Handler(SimpleHTTPRequestHandler):
                 update(message="Source updated to " + latest + ". Preparing incremental build…",
                        log="Wippix source is now at commit " + latest + ".")
 
-            update(message="Checking Java and Android SDK…")
-            java = shutil.which("java")
+            update(message="Checking for Java 17 and Android SDK…")
+            java_candidates = []
+            java_home = os.environ.get("JAVA_HOME", "")
+            if java_home:
+                java_candidates.append(Path(java_home) / "bin" / ("java.exe" if os.name == "nt" else "java"))
+            path_java = shutil.which("java") or shutil.which("java.exe")
+            if path_java:
+                java_candidates.append(Path(path_java))
+            program_files = Path(os.environ.get("ProgramFiles", "C:/Program Files"))
+            program_files_x86 = Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)"))
+            java_candidates += [
+                program_files / "Android" / "Android Studio" / "jbr" / "bin" / "java.exe",
+                program_files_x86 / "Android" / "Android Studio" / "jbr" / "bin" / "java.exe",
+            ]
+            for base in (program_files / "Eclipse Adoptium", program_files / "Microsoft", program_files / "Java"):
+                if base.is_dir():
+                    java_candidates.extend(base.glob("*/bin/java.exe"))
+            def java_major(candidate):
+                try:
+                    check = subprocess.run([str(candidate), "-version"], capture_output=True, text=True, timeout=10)
+                    version_text = (check.stderr or "") + (check.stdout or "")
+                    match = re.search(r'version ["\\']?(\\d+)', version_text, re.IGNORECASE)
+                    if not match:
+                        match = re.search(r'openjdk (\\d+)', version_text, re.IGNORECASE)
+                    return int(match.group(1)) if match else 0
+                except (OSError, subprocess.SubprocessError, ValueError):
+                    return 0
+            java = next((str(candidate) for candidate in java_candidates if candidate.is_file() and java_major(candidate) >= 17), None)
+            if not java and os.name == "nt":
+                # Install a private Temurin JDK 17 for the Hub; no system-wide installer or admin rights.
+                jdk_root = self.hub_dir / ".android-build-tools" / "jdk-17"
+                existing = list(jdk_root.glob("*/bin/java.exe")) if jdk_root.is_dir() else []
+                java = next((str(candidate) for candidate in existing if java_major(candidate) >= 17), None)
+                if not java:
+                    update(message="Downloading a private Java 17 runtime (one-time setup)…",
+                           log="The system Java is older than 17. Setting up Temurin JDK 17 inside Website Test Hub.")
+                    jdk_data = github_download(
+                        "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jdk/hotspot/normal/eclipse",
+                        timeout=600, headers={"User-Agent": "Website-Test-Hub/1.7"}
+                    )
+                    jdk_root.mkdir(parents=True, exist_ok=True)
+                    with zipfile.ZipFile(io.BytesIO(jdk_data)) as archive:
+                        for info in archive.infolist():
+                            member = PurePosixPath(info.filename)
+                            if member.is_absolute() or ".." in member.parts:
+                                continue
+                            destination = (jdk_root / Path(*member.parts)).resolve()
+                            if os.path.commonpath((str(jdk_root.resolve()), str(destination))) != str(jdk_root.resolve()):
+                                continue
+                            if info.is_dir():
+                                destination.mkdir(parents=True, exist_ok=True)
+                            else:
+                                destination.parent.mkdir(parents=True, exist_ok=True)
+                                with archive.open(info) as source, destination.open("wb") as target:
+                                    shutil.copyfileobj(source, target)
+                    existing = list(jdk_root.glob("*/bin/java.exe"))
+                    java = next((str(candidate) for candidate in existing if java_major(candidate) >= 17), None)
             if not java:
-                java_home = os.environ.get("JAVA_HOME", "")
-                candidates = [Path(java_home) / "bin" / "java.exe"] if java_home else []
-                candidates += [Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Android" / "Android Studio" / "jbr" / "bin" / "java.exe"]
-                java = next((str(p) for p in candidates if p.is_file()), None)
-            if not java:
-                raise RuntimeError("Java 17 was not found. Install Android Studio (which includes Java 17), then retry.")
+                raise RuntimeError("Could not find or install Java 17. Check your internet connection and retry Update Oppo Preview.")
+            java_home_for_build = str(Path(java).resolve().parent.parent)
             sdk = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")
             if not sdk:
                 local_app = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk"
@@ -595,7 +646,8 @@ class Handler(SimpleHTTPRequestHandler):
                     gradle = str(gradle_exe)
                 gradle_command = [gradle, "--no-daemon", "--console=plain", "assembleDebug"]
             env = os.environ.copy()
-            env["JAVA_HOME"] = str(Path(java).resolve().parent.parent)
+            env["JAVA_HOME"] = java_home_for_build
+            env["PATH"] = str(Path(java).resolve().parent) + os.pathsep + env.get("PATH", "")
             env["ANDROID_HOME"] = sdk
             env["ANDROID_SDK_ROOT"] = sdk
             update(message="Building Wippix Launcher locally…", log="Gradle assembleDebug started.")
