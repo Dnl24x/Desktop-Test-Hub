@@ -35,3 +35,8 @@ This is a readiness check only. Previewing or applying a GitHub sync never publi
 ## Privacy
 
 The server listens only on `127.0.0.1`, so it is accessible from this PC only. Project files are not uploaded automatically.
+
+
+## Wippix Launcher preview
+
+The Hub includes a **Preview project** selector for Wippix Desktop and Wippix Launcher. The Launcher view is hosted inside this same local Website Test Hub at `/launcher-preview.html`; it is not a separate Live Lab website. Launcher visual controls update the browser preview immediately. This is a visual simulator, not an Android emulator: notifications, installed apps, Android widgets, system settings, and overlay permissions still require testing on a real device. The Desktop branch preview/sync and its backup safeguards remain unchanged.
