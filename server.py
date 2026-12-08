@@ -492,7 +492,7 @@ class Handler(SimpleHTTPRequestHandler):
 
                 if not (project / "settings.gradle.kts").is_file() or not (project / "app" / "build.gradle.kts").is_file():
                     raise RuntimeError("The Wippix source does not contain the expected Android Gradle project.")
-                remote = git_run("remote", "get-url", "origin").lower().replace(".git", "").rstrip("/")
+                remote = git_run("remote", "get-url", "origin").lower().replace(".git", "").replace(":", "/").rstrip("/")
                 if "github.com/dnl24x/wippix-launcher" not in remote:
                     raise RuntimeError("The selected source folder's origin is not Dnl24x/Wippix-Launcher. Nothing was changed.")
                 branch = git_run("branch", "--show-current")
