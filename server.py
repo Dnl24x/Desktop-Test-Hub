@@ -570,9 +570,9 @@ class Handler(SimpleHTTPRequestHandler):
                 try:
                     check = subprocess.run([str(candidate), "-version"], capture_output=True, text=True, timeout=10)
                     version_text = (check.stderr or "") + (check.stdout or "")
-                    match = re.search(r'version ["\\']?(\\d+)', version_text, re.IGNORECASE)
+                    match = re.search(r"version ['\"]?(\d+)", version_text, re.IGNORECASE)
                     if not match:
-                        match = re.search(r'openjdk (\\d+)', version_text, re.IGNORECASE)
+                        match = re.search(r"openjdk (\d+)", version_text, re.IGNORECASE)
                     return int(match.group(1)) if match else 0
                 except (OSError, subprocess.SubprocessError, ValueError):
                     return 0
