@@ -159,6 +159,12 @@ small{color:#91a0b9}
 </section>
 <section id="sync-preview" aria-live="polite"></section>
 <section id="backup-panel" aria-live="polite"><h2>Backup manager</h2><p>Previous versions saved before GitHub syncs. Restoring a backup puts those files back into your Desktop project.</p><div class="bar"><button onclick="loadBackups()">Refresh backups</button></div><div id="backup-list" class="backup-list"><small>Loading backups…</small></div><div id="backup-status" role="status"></div></section>
+<section class="update-panel" id="android-device-panel" aria-live="polite" style="display:block;margin:14px 0">
+<div style="min-width:220px;flex:1"><strong>Real Android device · USB</strong><small id="android-device-status">Checking USB connection…</small><small id="android-device-detail">Connect your phone with a USB data cable. No screen-mirroring app is needed.</small></div>
+<button id="android-refresh" onclick="refreshAndroidDevice()">Detect phone</button>
+<button class="primary" id="android-setup" onclick="setupAndroidTools()" style="display:none">Set up USB tools</button>
+<div id="android-device-help" style="flex-basis:100%;font-size:12px;color:#aebbd2">First-time setup uses Google's official Android Platform Tools and stores them inside the Hub folder.</div>
+</section>
 <section class="device-toolbar" aria-label="Responsive device tester">
 <strong>Device tester</strong>
 <button type="button" class="active" data-device="desktop" onclick="setPreviewDevice('desktop')">Desktop</button>
@@ -309,6 +315,48 @@ document.addEventListener('fullscreenchange', () => {
 let pendingSyncCommit = null;
 let pendingSyncBranch = "main";
 let syncPreviewBusy = false;
+
+async function refreshAndroidDevice() {
+  const status = document.getElementById('android-device-status');
+  const detail = document.getElementById('android-device-detail');
+  const setup = document.getElementById('android-setup');
+  const refresh = document.getElementById('android-refresh');
+  refresh.disabled = true;
+  status.textContent = 'Checking Android Debug Bridge…';
+  try {
+    const response = await fetch('/api/android-device', {cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Could not check USB devices.');
+    status.textContent = data.message;
+    setup.style.display = data.adb_ready ? 'none' : 'inline-block';
+    detail.textContent = data.devices && data.devices.length
+      ? data.devices.map(d => d.serial + ' · ' + d.state + (d.details ? ' · ' + d.details : '')).join(' | ')
+      : (data.adb_ready ? 'ADB is ready. Check the cable and approve the USB debugging prompt on your phone.' : 'One-time setup downloads Google's official USB debugging tools into the Hub folder.');
+  } catch (error) {
+    status.textContent = 'USB check failed: ' + error.message;
+  } finally {
+    refresh.disabled = false;
+  }
+}
+async function setupAndroidTools() {
+  const setup = document.getElementById('android-setup');
+  const status = document.getElementById('android-device-status');
+  setup.disabled = true;
+  status.textContent = 'Downloading and preparing Google Android Platform Tools…';
+  try {
+    const response = await fetch('/api/android-tools', {method:'POST'});
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Setup failed.');
+    status.textContent = data.message;
+    await refreshAndroidDevice();
+  } catch (error) {
+    status.textContent = 'USB tools setup failed: ' + error.message;
+  } finally {
+    setup.disabled = false;
+  }
+}
+refreshAndroidDevice();
+setInterval(refreshAndroidDevice, 5000);
 
 async function loadSourceBranches() {
   const select = document.getElementById("source-branch");
