@@ -2,97 +2,254 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08090d"><title>Wippix Launcher Preview · Website Test Hub</title>
+<meta name="theme-color" content="#111521"><title>Wippix Launcher · Native UI Preview</title>
 <style>
-:root{color-scheme:dark;--bg:#08090d;--panel:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--muted:#a6a8b2;--accent:#9bbcff;--island-w:126px;--island-h:36px;--dock-gap:13px;--glass:rgba(255,255,255,.15);--radius:30px}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#25324b 0,#111521 38%,#08090d 75%);color:#f7f7fb;font:14px/1.4 Inter,system-ui,sans-serif;min-height:100vh}
-header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#090b10aa;backdrop-filter:blur(24px);position:sticky;top:0;z-index:5}
-.brand{font-weight:750;letter-spacing:.2px}.brand span{color:#9bbcff}.status{color:#9ea3b2;font-size:12px}
-main{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:24px;max-width:1100px;margin:24px auto;padding:0 18px}
-.controls{background:#11141de8;border:1px solid var(--line);border-radius:24px;padding:18px;height:max-content;box-shadow:0 20px 70px #0005}
-h2{font-size:17px;margin:0 0 14px}h3{font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:#aeb6c9;margin:22px 0 12px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab,.action{border:1px solid var(--line);background:#ffffff0a;color:#dfe5f2;border-radius:12px;padding:9px 11px;font:inherit;cursor:pointer}.tab.active{background:#9bbcff24;border-color:#9bbcff88;color:#dce9ff}
-.field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:13px 0}.field label{color:#d9dce5}.field output{color:#aebbd5;font-variant-numeric:tabular-nums}input[type=range]{grid-column:1/-1;width:100%;accent-color:#a9c4ff}
-select{background:#202533;color:white;border:1px solid var(--line);border-radius:9px;padding:7px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.action.primary{background:#dce8ff;color:#101827;border-color:transparent;font-weight:700}
-.preview-wrap{display:flex;justify-content:center;align-items:flex-start;gap:18px;flex-wrap:wrap}
-.phone{width:min(360px,100%);aspect-ratio:9/19.5;border:7px solid #292d36;border-radius:43px;overflow:hidden;position:relative;background:linear-gradient(155deg,#293c5b 0%,#18263d 42%,#111827 72%,#070a11);box-shadow:0 30px 100px #0009,inset 0 0 0 1px #ffffff25}
-.phone:before{content:"";position:absolute;width:70%;height:55%;left:15%;top:20%;background:radial-gradient(ellipse,#8da9d455,transparent 68%);filter:blur(20px)}
-.phone:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#ffffff0c 48%,transparent 68%);pointer-events:none}
-.statusbar{position:absolute;top:13px;left:20px;right:20px;display:flex;justify-content:space-between;font-size:11px;z-index:2}
-.island{position:absolute;z-index:3;top:9px;left:50%;transform:translateX(-50%);width:var(--island-w);height:var(--island-h);border-radius:999px;background:#000;display:flex;align-items:center;padding:0 10px;gap:9px;overflow:hidden;box-shadow:0 2px 12px #0008;transition:width .42s cubic-bezier(.2,.9,.2,1.15),height .42s cubic-bezier(.2,.9,.2,1.15),border-radius .35s}
-.island.expanded{width:min(310px,calc(100% - 34px));height:83px;border-radius:27px}
-.island .appdot{width:28px;height:28px;border-radius:9px;background:linear-gradient(145deg,#75a9ff,#795fe6);display:none;align-items:center;justify-content:center;font-size:14px;flex:none}
-.island.expanded .appdot{display:flex}.islandcopy{min-width:0;display:none}.island.expanded .islandcopy{display:block}.islandcopy strong,.islandcopy span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.islandcopy strong{font-size:12px}.islandcopy span{font-size:11px;color:#b5b8c2;margin-top:3px}.idle-dot{width:5px;height:5px;background:#242424;border-radius:50%;margin:auto}
-.clock{position:absolute;top:22%;width:100%;text-align:center;font-size:46px;font-weight:250;letter-spacing:-2px;text-shadow:0 2px 22px #0005}.date{font-size:13px;letter-spacing:0;color:#e1e8f4}
-.icons{position:absolute;top:44%;left:20px;right:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 12px}.app{text-align:center;font-size:10px;color:#f1f3f8}.app i{display:flex;width:48px;height:48px;border-radius:15px;margin:0 auto 5px;align-items:center;justify-content:center;font-style:normal;font-size:23px;background:linear-gradient(145deg,#ffffffd9,#ffffff35);box-shadow:inset 0 1px 1px #fff8,0 5px 15px #0003}
-.dock{position:absolute;bottom:12px;left:12px;right:12px;height:75px;border:1px solid #ffffff30;border-radius:25px;background:var(--glass);backdrop-filter:blur(28px) saturate(1.5);display:flex;align-items:center;justify-content:center;gap:var(--dock-gap);box-shadow:inset 0 1px 1px #ffffff35,0 10px 30px #0004}
-.dock i{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:23px;background:linear-gradient(145deg,#ffffffed,#ffffff45);box-shadow:inset 0 1px 1px #fff9}
-.cc{position:absolute;inset:0;z-index:4;padding:55px 17px 20px;background:#10131bdb;backdrop-filter:blur(32px);display:none}.cc.show{display:block}.ccgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{height:72px;border-radius:19px;background:#ffffff1b;border:1px solid #ffffff1c;padding:12px;font-size:12px}.tile b{display:block;font-size:19px;margin-bottom:5px}.brightness{height:42px;border-radius:20px;background:linear-gradient(90deg,#fff,#ffffff66);margin-top:12px}
-.settings-preview{position:absolute;inset:0;z-index:4;background:#10131bfa;display:none;padding:55px 17px 15px}.settings-preview.show{display:block}.settings-preview h4{font-size:24px;margin:10px 0 20px}.setting-row{padding:15px;border-bottom:1px solid #ffffff18;color:#e8eaf1}
-.hint{max-width:350px;color:#aab0bf;font-size:12px;text-align:center;margin:8px auto}
-@media(max-width:760px){main{grid-template-columns:1fr;margin:14px auto}.preview-wrap{order:-1}.controls{padding:15px}.phone{width:min(330px,100%)}header{height:52px}}
+:root{color-scheme:dark;--white:#f8f8fc;--muted:#d8e0ec;--blue:#0a84ff;--glass:rgba(255,255,255,.13);--line:rgba(255,255,255,.27);--island-w:112px;--island-h:31px;--island-x:0px;--island-y:0px;--dock-gap:8px;--grid-cols:4;--grid-rows:4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#080b12;color:var(--white);font:14px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{color:inherit;cursor:pointer}
+.topbar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#090c13;border-bottom:1px solid #ffffff18;position:relative;z-index:10}.brand{font-size:12px;font-weight:800;letter-spacing:1.3px}.brand span{color:#a9c8ff}.topnote{font-size:11px;color:#9da9bb}
+.layout{height:calc(100% - 48px);display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;padding:14px;min-height:0}
+.stage{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #ffffff12;border-radius:24px;background:radial-gradient(ellipse at 50% 15%,#293954 0,#131b2a 42%,#080b12 85%)}
+.device{height:min(100%,850px);aspect-ratio:390/844;max-width:100%;position:relative;overflow:hidden;border:5px solid #343944;border-radius:38px;background:#15243b;box-shadow:0 25px 80px #0009,inset 0 0 0 1px #ffffff25;isolation:isolate}
+.wallpaper{position:absolute;inset:0;background:radial-gradient(ellipse at 18% 25%,#8eaddb 0,transparent 31%),radial-gradient(ellipse at 82% 42%,#55749b 0,transparent 34%),radial-gradient(ellipse at 50% 85%,#172b46 0,transparent 55%),linear-gradient(145deg,#354b68,#172b43 52%,#0b1527);z-index:-2}
+.wallpaper:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#09132320 0%,#111c2c08 45%,#060b18a8 100%)}
+.wallpaper:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#b3d4e52b,transparent 55%);filter:blur(18px)}
+.statusbar{position:absolute;z-index:6;top:7px;left:19px;right:19px;height:20px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:650;text-shadow:0 1px 5px #0008;pointer-events:none}
+.island{position:absolute;z-index:8;top:8px;left:calc(50% + var(--island-x));transform:translateX(-50%) translateY(var(--island-y));width:var(--island-w);height:var(--island-h);border-radius:99px;background:#000;border:1px solid #292b30;box-shadow:0 3px 11px #0008;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:width .26s,height .26s,border-radius .26s,transform .26s}
+.island.active{width:min(326px,calc(100% - 30px));height:88px;border-radius:25px;justify-content:flex-start;padding:8px 13px;gap:10px}
+.island .island-glint{position:absolute;top:0;left:18%;width:64%;height:1px;background:linear-gradient(90deg,transparent,#55575c,transparent)}
+.island .idle-dot{width:6px;height:6px;border-radius:50%;background:#25262a}
+.island.active .idle-dot{display:none}.island-icon{display:none;width:34px;height:34px;border-radius:9px;align-items:center;justify-content:center;background:linear-gradient(145deg,#4d8cf5,#8b5cf6);font-size:17px;flex:none}
+.island.active .island-icon{display:flex}.island-copy{display:none;min-width:0}.island.active .island-copy{display:block}.island-copy small,.island-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.island-copy small{font-size:10px;color:#aeb0b7}.island-copy strong{font-size:13px;color:#fff;margin:1px 0}.island-copy span{display:block;font-size:11px;color:#d0d2d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home{position:absolute;inset:0;display:flex;flex-direction:column;padding:45px 18px 8px;transition:opacity .18s,transform .22s}
+.clock-card{height:132px;flex:none;border-radius:29px;background:linear-gradient(125deg,#ffffff30,#ffffff0d 55%,#8cb8ed22);border:1px solid #ffffff45;box-shadow:inset 0 1px 1px #ffffff55,0 12px 30px #0002;backdrop-filter:blur(18px) saturate(1.25);padding:12px 20px;position:relative;overflow:hidden}
+.clock-card:after{content:"";position:absolute;left:15%;right:15%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.clock-day{font-size:10px;font-weight:700;letter-spacing:2px;color:#f0f3f9}.clock-time{font-size:59px;font-weight:250;letter-spacing:-4px;line-height:1.02;text-shadow:0 2px 20px #0004}.clock-date{font-size:13px;font-weight:550;color:#eef3fa}.w-mark{position:absolute;right:17px;top:15px;width:36px;height:36px;border-radius:50%;background:#ffffff24;border:1px solid #ffffff48;display:grid;place-items:center;font-size:18px}
+.widget-stack{display:flex;flex-direction:column;gap:8px;margin-top:9px;max-height:155px;overflow:auto}.widget-empty{height:0}.widget-card{height:105px;flex:none;border-radius:22px;background:#ffffff20;border:1px solid #ffffff38;backdrop-filter:blur(20px);padding:12px}
+.grid-area{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));grid-template-rows:repeat(var(--visible-rows),minmax(0,1fr));gap:8px 6px;padding:8px 0 3px;align-items:center}
+.app-icon{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:17px;padding:2px 0;position:relative;touch-action:pan-y;user-select:none}
+.app-icon .glyph{width:53px;height:53px;border-radius:15px;display:grid;place-items:center;font-size:27px;color:#fff;box-shadow:inset 0 1px 2px #ffffff8c,0 5px 14px #0004;border:1px solid #ffffff35;background:linear-gradient(145deg,#ffffffd8,#ffffff48)}
+.app-icon .app-label{font-size:10px;line-height:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000b}
+.app-icon.dragging{z-index:5;transform:scale(1.08);filter:drop-shadow(0 10px 16px #0008)}
+.page-dots{height:26px;flex:none;display:flex;align-items:center;justify-content:center;gap:7px}.page-dot{width:5px;height:5px;border-radius:50%;background:#ffffff77;border:0;padding:0}.page-dot.active{width:7px;height:7px;background:#fff}
+.editbar{height:50px;flex:none;margin-bottom:5px;border-radius:18px;border:1px solid #ffffff35;background:#ffffff24;backdrop-filter:blur(24px);display:none;align-items:center;justify-content:space-around;padding:5px;gap:5px}.editing .editbar{display:flex}.editbar button{border:0;background:#ffffff26;border-radius:20px;padding:8px 10px;font-size:10px}.editbar .done{background:#0a84ff;font-weight:700;padding-inline:15px}
+.dock-wrap{height:96px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}.dock{width:100%;height:88px;border-radius:34px;border:1px solid #ffffff54;background:linear-gradient(135deg,#ffffff35,#ffffff10 50%,#6f9fdb22);box-shadow:inset 0 1px 1px #ffffff60,inset 0 -1px 0 #ffffff18,0 12px 30px #0004;backdrop-filter:blur(28px) saturate(1.45);display:flex;align-items:center;justify-content:space-evenly;padding:6px 8px;position:relative;overflow:visible}.dock:before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.dock .app-icon{width:25%;padding:0}.dock .glyph{width:55px;height:55px;border-radius:15px}.dock .app-label{display:none}.dock-slot{width:25%;height:100%;display:grid;place-items:center}.dock-slot.empty .glyph{background:#ffffff15;border:1px dashed #ffffff55;box-shadow:none;font-size:22px}
+.swipe-handle{width:36px;height:4px;background:#ffffffd9;border-radius:8px;margin:5px auto 0;flex:none}
+.screen{position:absolute;inset:0;z-index:5;padding:47px 20px 12px;display:none;flex-direction:column;background:linear-gradient(180deg,#101b2bdc,#111827ed 60%,#0c1422f5);backdrop-filter:blur(30px);overflow:hidden}
+.screen.visible{display:flex;animation:screenIn .2s ease-out}@keyframes screenIn{from{opacity:.5;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+.screen-head{display:flex;align-items:center;gap:12px;margin:0 0 13px;flex:none}.back{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff35;background:#ffffff1c;display:grid;place-items:center;font-size:21px}.eyebrow{font-size:9px;letter-spacing:2.2px;color:#dce6f3;font-weight:800}.screen-title{font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-1px}
+.glass-group{border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(135deg,#ffffff27,#ffffff0b 65%,#8cb8ed12);box-shadow:inset 0 1px 1px #ffffff30;overflow:hidden;margin-bottom:13px;flex:none}
+.setting-row{display:flex;align-items:center;gap:11px;padding:12px 13px;min-height:59px}.setting-row+.setting-row{border-top:1px solid #ffffff20}.setting-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none}.setting-copy{flex:1;min-width:0}.setting-copy b{display:block;font-size:13px;font-weight:600}.setting-copy small{display:block;color:#d3dbe7;font-size:10px;margin-top:2px;line-height:1.35}.chevron{font-size:21px;color:#ffffff8c}.section-label{font-size:10px;font-weight:800;letter-spacing:1.5px;margin:5px 0 8px;color:#f0f3f8}
+.screen-scroll{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#ffffff44 transparent;padding-bottom:8px}
+.searchbox{height:47px;border:1px solid #ffffff35;border-radius:16px;background:#ffffff20;display:flex;align-items:center;gap:9px;padding:0 13px;flex:none}.searchbox input{width:100%;background:none;border:0;outline:0;color:white;font-size:13px}.searchbox input::placeholder{color:#d4dce8}
+.category-list{display:flex;gap:7px;overflow:auto;padding:12px 0 8px;flex:none;scrollbar-width:none}.category{border:1px solid #ffffff30;background:#ffffff20;border-radius:99px;padding:7px 12px;font-size:10px;white-space:nowrap}.category.active{background:#0a84ffdb;border-color:#9bcaff}
+.library-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px 7px;padding:8px 0 18px}.library-grid .app-icon .glyph{width:48px;height:48px}.library-grid .app-label{font-size:10px}
+.slider-row{padding:13px 14px;border-top:1px solid #ffffff20}.slider-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}.slider-head output{color:#d6e5fb}.range{width:100%;accent-color:#fff}
+.action-button{width:100%;border:0;border-radius:14px;padding:12px;background:#0a84ff;color:white;font-size:12px;font-weight:700;margin-top:9px}.action-button.secondary{background:#ffffff20;border:1px solid #ffffff25}
+.toggle{width:42px;height:25px;border-radius:99px;background:#6c7482;padding:3px;display:flex;align-items:center;transition:.18s;flex:none}.toggle:after{content:"";width:19px;height:19px;background:white;border-radius:50%;transition:.18s}.toggle.on{background:#34c759}.toggle.on:after{transform:translateX(17px)}
+.cc-info{font-size:11px;color:#dbe3ef;line-height:1.5;margin:0 0 12px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick-tile{height:88px;border:1px solid #ffffff30;border-radius:20px;background:linear-gradient(135deg,#ffffff28,#ffffff0b);padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}.quick-tile span{font-size:23px}.quick-tile b{font-size:11px}
+.control-screen .glass-group{margin-bottom:12px}
+.island-demo-wrap{height:75px;display:flex;align-items:flex-start;justify-content:center;position:relative;flex:none}
+.island-demo{position:relative;top:0;left:0;transform:none;width:var(--island-w);height:var(--island-h);border-radius:99px;background:#000;border:1px solid #292b30;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:width .2s,height .2s}.island-demo .idle-dot{width:6px;height:6px;background:#24262a;border-radius:50%}
+.controls{min-height:0;overflow:auto;border:1px solid #ffffff19;border-radius:21px;background:#111722;padding:14px;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+.control-heading{font-size:13px;font-weight:800;letter-spacing:.5px;margin-bottom:9px}.control-sub{font-size:10px;color:#9da9bb;margin-bottom:14px;line-height:1.5}
+.navtabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}.navtab{border:1px solid #ffffff1e;background:#ffffff09;border-radius:10px;padding:7px 8px;font-size:10px}.navtab.active{background:#9bbcff26;border-color:#9bbcff88;color:#dce9ff}
+.control-section{border-top:1px solid #ffffff17;padding:12px 0}.control-section h4{margin:0 0 9px;font-size:10px;letter-spacing:1.2px;color:#aebbd0}.control-section label{display:flex;justify-content:space-between;font-size:11px;margin:8px 0 4px;color:#e5eaf3}.control-section input[type=range]{width:100%;accent-color:#9bbcff}
+.control-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.smallbtn{border:1px solid #ffffff24;background:#ffffff10;border-radius:10px;padding:8px 9px;font-size:10px}.primary{background:#dce8ff;color:#101827;border-color:transparent;font-weight:800}
+.preview-note{font-size:9px;line-height:1.45;color:#8996aa;margin-top:14px}
+#toast{position:absolute;bottom:18px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#111722ed;border:1px solid #ffffff30;padding:9px 13px;border-radius:99px;font-size:11px;z-index:20;transition:.2s;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.layout{grid-template-columns:1fr;grid-template-rows:minmax(420px,1fr) minmax(190px,34%);padding:8px;gap:8px}.stage{min-height:0}.device{height:100%;max-height:none}.controls{padding:10px}.control-section{padding:8px 0}.topnote{display:none}}
+@media(max-height:650px) and (min-width:761px){.layout{padding:8px}.device{height:100%;border-radius:28px}.controls{padding:10px}.control-section{padding:7px 0}}
 </style>
 </head>
 <body>
-<header><div class="brand">WIPPIX <span>LAUNCHER PREVIEW</span></div><div class="status" id="status">Local preview · changes apply instantly</div></header>
-<main>
-<section class="controls">
-<h2>Live design controls</h2>
-<div class="tabs" id="tabs"><button class="tab active" data-tab="island">Island</button><button class="tab" data-tab="dock">Dock</button><button class="tab" data-tab="control">Control Centre</button><button class="tab" data-tab="settings">Settings</button></div>
-<div id="panel"></div>
-<div class="actions"><button class="action primary" id="save">Save design</button><button class="action" id="export">Export JSON</button><button class="action" id="reset">Reset</button></div>
-<input id="importFile" type="file" accept="application/json" hidden>
-<div class="actions"><button class="action" id="import">Import design</button></div>
-<p class="hint">This preview is built into Website Test Hub. It is a browser-based design simulator, not the native Android runtime. Saved designs stay in this browser; Android-only behaviour still needs device testing.</p>
-</section>
-<section class="preview-wrap">
-<div>
-<div class="phone" id="phone">
-<div class="statusbar"><span>9:41</span><span>● ● ▰</span></div>
-<div class="island" id="island"><div class="idle-dot"></div><div class="appdot" id="appdot">✉</div><div class="islandcopy"><strong id="ntitle">New message</strong><span id="nbody">A message preview appears here</span></div></div>
-<div class="clock">9:41<div class="date">Tuesday, December 8</div></div>
-<div class="icons"><div class="app"><i>☀</i>Photos</div><div class="app"><i>◉</i>Camera</div><div class="app"><i>✉</i>Mail</div><div class="app"><i>♫</i>Music</div><div class="app"><i>◈</i>Maps</div><div class="app"><i>⚙</i>Settings</div><div class="app"><i>◍</i>Weather</div><div class="app"><i>▣</i>Files</div></div>
-<div class="dock" id="dock"><i>☎</i><i>◉</i><i>✉</i><i>◎</i></div>
-<div class="cc" id="cc"><div class="ccgrid"><div class="tile"><b>◉</b>Connectivity</div><div class="tile"><b>♫</b>Music</div><div class="tile"><b>⌁</b>Focus</div><div class="tile"><b>☾</b>Dark Mode</div></div><div class="brightness"></div><div class="brightness" style="width:75%;opacity:.65"></div></div>
-<div class="settings-preview" id="settingsPreview"><h4>Settings</h4><div class="setting-row">Airplane Mode　　Off</div><div class="setting-row">Wi-Fi　　Connected</div><div class="setting-row">Bluetooth　　On</div><div class="setting-row">Notifications</div><div class="setting-row">Display & Brightness</div><div class="setting-row">Wallpaper</div></div>
+<header class="topbar"><div class="brand">WIPPIX <span>LAUNCHER · LIVE PREVIEW</span></div><div class="topnote" id="status">Mirrors the native 0.2.0 launcher layout · browser simulation</div></header>
+<div class="layout">
+<section class="stage">
+<div class="device" id="device">
+<div class="wallpaper" id="wallpaper"></div>
+<div class="statusbar"><span id="statusTime">9:41</span><span>●  ▰  ▰</span></div>
+<div class="island" id="island"><div class="island-glint"></div><div class="idle-dot"></div><div class="island-icon" id="islandIcon">✉</div><div class="island-copy"><small id="islandApp">MESSAGES</small><strong id="islandTitle">New message</strong><span id="islandText">You have a new notification</span></div></div>
+<div class="home" id="home">
+<div class="clock-card"><div class="clock-day" id="clockDay">TUESDAY</div><div class="clock-time" id="clockTime">9:41</div><div class="clock-date" id="clockDate">8 December</div><div class="w-mark">W</div></div>
+<div class="widget-stack" id="widgetStack"></div>
+<div class="grid-area" id="homeGrid"></div>
+<div class="page-dots" id="pageDots"></div>
+<div class="editbar" id="editbar"><button id="editSettings">⚙ Settings</button><button id="gridButton">▦ Grid</button><button id="pagesButton">Pages</button><button class="done" id="doneEdit">Done</button></div>
+<div class="dock-wrap"><div class="dock" id="dock"></div></div>
+<div class="swipe-handle" id="homeHandle"></div>
 </div>
-<div class="actions" style="justify-content:center"><button class="action" id="idle">Idle</button><button class="action" id="notify">Notification</button><button class="action" id="charge">Charging</button><button class="action" id="ccshow">Control Centre</button><button class="action" id="settingsShow">Settings</button></div>
-<p class="hint">Tap the preview buttons to test states and transitions.</p>
+<div class="screen" id="libraryScreen">
+<div class="screen-head"><div><div class="eyebrow">WIPPIX</div><div class="screen-title">App Library</div></div><button class="back" data-back>×</button></div>
+<div class="searchbox"><span>⌕</span><input id="appSearch" placeholder="Search apps" autocomplete="off"></div>
+<div class="category-list" id="categories"></div>
+<div class="section-label" id="libraryLabel">ALL APPLICATIONS</div><div class="screen-scroll" style="flex:1"><div class="library-grid" id="libraryGrid"></div></div>
+<div class="swipe-handle" data-back></div>
+</div>
+<div class="screen control-screen" id="controlScreen">
+<div class="screen-head"><button class="back" data-back>‹</button><div><div class="eyebrow">WIPPIX</div><div class="screen-title">Control Centre</div></div></div>
+<p class="cc-info">Quick access to Android controls. System settings remain managed by Android.</p>
+<div class="glass-group">
+<div class="setting-row" data-toast="Connectivity controls are simulated in this preview"><div class="setting-icon" style="background:#168bff">◉</div><div class="setting-copy"><b>Wi-Fi & mobile network</b><small>Open Android connectivity controls</small></div><span class="chevron">›</span></div>
+<div class="setting-row" data-toast="Bluetooth settings are simulated"><div class="setting-icon" style="background:#167dff">ᛒ</div><div class="setting-copy"><b>Bluetooth</b><small>Open Bluetooth settings</small></div><span class="chevron">›</span></div>
+<div class="setting-row" data-toast="Display settings are simulated"><div class="setting-icon" style="background:#ffb02e">☼</div><div class="setting-copy"><b>Display & brightness</b><small>Adjust system brightness and display</small></div><span class="chevron">›</span></div>
+<div class="setting-row" data-toast="Sound settings are simulated"><div class="setting-icon" style="background:#8b7cff">♫</div><div class="setting-copy"><b>Sound & vibration</b><small>Adjust system volume and sound</small></div><span class="chevron">›</span></div>
+</div>
+<div class="glass-group">
+<div class="slider-row"><div class="slider-head"><span>☼ Brightness</span><output id="brightVal">70%</output></div><input class="range" id="brightness" type="range" min="0" max="100" value="70"></div>
+<div class="slider-row"><div class="slider-head"><span>♫ Media Volume</span><output id="volumeVal">60%</output></div><input class="range" id="volume" type="range" min="0" max="100" value="60"></div>
+</div>
+<div class="section-label">QUICK ACTIONS</div><div class="screen-scroll" style="flex:1"><div class="quick-grid">
+<button class="quick-tile" data-toast="Android connectivity panel would open"><span>◉</span><b>Connectivity</b></button><button class="quick-tile" data-toast="Android Bluetooth settings would open"><span>ᛒ</span><b>Bluetooth</b></button>
+<button class="quick-tile" data-toast="Android display settings would open"><span>☼</span><b>Display</b></button><button class="quick-tile" data-toast="Android sound settings would open"><span>♫</span><b>Sound</b></button>
+<button class="quick-tile" data-toast="Android system settings would open"><span>⚙</span><b>System settings</b></button><button class="quick-tile" data-toast="Android battery settings would open"><span>ϟ</span><b>Battery</b></button>
+</div><p class="preview-note">Some controls open Android's native panel because ordinary launcher apps cannot directly change every system toggle.</p></div>
+</div>
+<div class="screen" id="settingsScreen">
+<div class="screen-head"><button class="back" data-back>‹</button><div><div class="eyebrow">WIPPIX</div><div class="screen-title">Settings</div></div></div>
+<div class="screen-scroll" style="flex:1">
+<div class="section-label">PERSONALISATION</div><div class="glass-group">
+<div class="setting-row" data-screen="dockSettings"><div class="setting-icon" style="background:#3478f6">▦</div><div class="setting-copy"><b>Dock & Apps</b><small id="dockSummary">4 selected · Choose your dock apps</small></div><span class="chevron">›</span></div>
+<div class="setting-row" data-screen="islandSettings"><div class="setting-icon" style="background:#17191f">●</div><div class="setting-copy"><b>Dynamic Island</b><small id="islandSummary">Enabled on the Wippix home screen</small></div><span class="chevron">›</span></div>
+</div>
+<div class="section-label">APPEARANCE</div><div class="glass-group">
+<div class="setting-row" id="chooseWallpaper"><div class="setting-icon" style="background:#7c5cff">▧</div><div class="setting-copy"><b>Choose Wallpaper</b><small>Use an image from your device</small></div><span class="chevron">›</span></div>
+<div class="setting-row" id="resetWallpaper"><div class="setting-icon" style="background:#626b7b">↻</div><div class="setting-copy"><b>Reset Wallpaper</b><small>Return to your Android system wallpaper</small></div></div>
+</div>
+<div class="section-label">LOCK SCREEN</div><div class="glass-group"><div class="setting-row" data-toast="The native app applies the selected image as the Android lock-screen wallpaper"><div class="setting-icon" style="background:#1d9b70">▣</div><div class="setting-copy"><b>Apply Wippix Wallpaper</b><small>Set your selected image as Android lock-screen wallpaper</small></div><span class="chevron">›</span></div></div>
+<div class="section-label">HOME SCREEN</div><div class="glass-group"><div class="slider-row"><div class="slider-head"><span>Widget size</span><output id="widgetSizeVal">120 dp</output></div><input class="range" id="widgetSize" type="range" min="100" max="230" value="120"><small style="color:#d3dbe7">Preferred height for Android widgets on the first page.</small></div></div>
+<div class="section-label">SYSTEM</div><div class="glass-group">
+<div class="setting-row" data-toast="Choose Wippix as your Android home app in system settings"><div class="setting-icon" style="background:#0a84ff">⌂</div><div class="setting-copy"><b>Default Home App</b><small>Choose Wippix as your Android launcher</small></div><span class="chevron">›</span></div>
+<div class="setting-row" data-toast="Android app settings would open"><div class="setting-icon" style="background:#8e8e93">▦</div><div class="setting-copy"><b>Manage Installed Apps</b><small>Launchable apps · Android app settings</small></div><span class="chevron">›</span></div>
+<div class="setting-row" data-toast="Wippix Launcher version 0.2.0"><div class="setting-icon" style="background:#3478f6">↻</div><div class="setting-copy"><b>Software Update</b><small>Version 0.2.0</small></div></div>
+<div style="padding:13px"><button class="action-button" id="checkUpdates">Check for Updates</button></div>
+</div>
+<div class="section-label">ABOUT</div><div class="glass-group"><div class="setting-row"><div class="setting-icon" style="background:#8e8e93">W</div><div class="setting-copy"><b>Wippix Launcher</b><small>Made by Dnl24x</small></div></div></div>
+</div>
+<div class="swipe-handle" data-back></div>
+</div>
+<div class="screen" id="islandSettingsScreen">
+<div class="screen-head"><button class="back" data-back>‹</button><div><div class="eyebrow">WIPPIX SETTINGS</div><div class="screen-title">Dynamic Island</div></div></div>
+<div class="screen-scroll" style="flex:1">
+<div style="display:flex;align-items:center;gap:13px;margin-bottom:13px"><div style="width:70px;height:70px;border-radius:22px;border:1px solid #ffffff55;background:linear-gradient(135deg,#ffffff45,#ffffff0a);box-shadow:inset 0 1px 2px #fff8;display:grid;place-items:center"><span style="font-size:27px">◉</span></div><div><div class="eyebrow">WIPPIX MATERIAL</div><b style="font-size:19px">Liquid Glass</b><small style="display:block;color:#d3dbe7;font-size:10px">Clear surface · optical rim · cool reflections</small></div></div>
+<div class="island-demo-wrap"><div class="island-demo" id="islandDemo"><div class="idle-dot"></div></div></div>
+<div class="glass-group"><div class="setting-row"><div class="setting-copy"><b>Enable Dynamic Island</b><small>Show or hide the centred idle island.</small></div><div class="toggle on" id="islandToggle"></div></div></div>
+<div class="glass-group" id="islandSliders">
+<div class="slider-row"><div class="slider-head"><span>Width</span><output id="islandWidthVal">112 dp</output></div><input class="range" id="islandWidth" type="range" min="88" max="150" value="112"></div>
+<div class="slider-row"><div class="slider-head"><span>Height</span><output id="islandHeightVal">31 dp</output></div><input class="range" id="islandHeight" type="range" min="23" max="40" value="31"></div>
+<div class="slider-row"><div class="slider-head"><span>Position · horizontal</span><output id="islandXVal">0 dp</output></div><input class="range" id="islandX" type="range" min="-100" max="100" value="0"></div>
+<div class="slider-row"><div class="slider-head"><span>Position · vertical</span><output id="islandYVal">0 dp</output></div><input class="range" id="islandY" type="range" min="-80" max="45" value="0"></div>
+</div>
+<div class="glass-group" style="padding:14px"><div class="section-label">ACTIVITIES</div><p class="cc-info">Allow notification access to show supported notification and media activity inside the black Dynamic Island while Wippix is open. Notification content stays on this device.</p><button class="action-button" data-toast="Android notification access settings would open">Open Notification Access Settings</button><button class="action-button secondary" data-toast="Android display-over-other-apps permission would open">Allow Display Over Other Apps</button><p class="preview-note">The overlay appears above other apps only after Android grants this special permission. It returns to the in-launcher island when Wippix is foregrounded.</p></div>
+</div>
+<div class="screen" id="dockSettingsScreen">
+<div class="screen-head"><button class="back" data-back>‹</button><div><div class="eyebrow">WIPPIX SETTINGS</div><div class="screen-title">Dock & Apps</div></div></div>
+<p class="cc-info">Choose up to four apps for your dock. Apps appear in the order you select them.</p><div class="section-label" id="dockCount">4 OF 4 SELECTED</div>
+<div class="glass-group" id="dockChoices" style="overflow:auto;flex:1"></div>
+<p class="preview-note">Your selection is saved automatically. You can change it whenever you like.</p>
+</div>
+<div class="screen" id="gridSettingsScreen">
+<div class="screen-head"><button class="back" data-back>‹</button><div><div class="eyebrow">YOUR SPACE</div><div class="screen-title">Home Screen Grid</div></div></div>
+<p class="cc-info">Choose how many icons fit on each page. The first page keeps space for your clock and widgets.</p>
+<div class="glass-group">
+<div class="slider-row"><div class="slider-head"><span>Columns</span><output id="colsVal">4</output></div><input class="range" id="cols" type="range" min="3" max="6" step="1" value="4"></div>
+<div class="slider-row"><div class="slider-head"><span>Rows</span><output id="rowsVal">4</output></div><input class="range" id="rows" type="range" min="3" max="6" step="1" value="4"></div>
+</div><button class="action-button" data-back>Done</button>
+</div>
+<div class="screen" id="pagesScreen">
+<div class="screen-head"><button class="back" data-back>‹</button><div><div class="eyebrow">YOUR SPACE</div><div class="screen-title">Manage Pages</div></div></div>
+<p class="cc-info">Add pages, then choose where each app belongs. Changes save automatically.</p><button class="action-button" id="addPage">＋ Add Home Page</button><div class="glass-group" id="pagesList" style="margin-top:12px"></div>
+</div>
+<div id="toast"></div>
+<input type="file" id="wallpaperFile" accept="image/*" hidden>
 </div>
 </section>
-</main>
+<aside class="controls">
+<div class="control-heading">Launcher preview controls</div>
+<div class="control-sub">This preview follows the native Compose screen structure. Change screens on the device, then tune the live settings here.</div>
+<div class="navtabs" id="navtabs">
+<button class="navtab active" data-screen="home">Home</button><button class="navtab" data-screen="library">App Library</button><button class="navtab" data-screen="control">Control Centre</button><button class="navtab" data-screen="settings">Settings</button><button class="navtab" data-screen="islandSettings">Island</button><button class="navtab" data-screen="dockSettings">Dock</button>
+</div>
+<div class="control-section"><h4>HOME SCREEN</h4>
+<label>Grid columns <output id="quickCols">4</output></label><input type="range" min="3" max="6" value="4" id="quickColsRange">
+<label>Grid rows <output id="quickRows">4</output></label><input type="range" min="3" max="6" value="4" id="quickRowsRange">
+<div class="control-actions"><button class="smallbtn" id="toggleEdit">Edit Home</button><button class="smallbtn" id="addMockPage">＋ Add Page</button></div>
+</div>
+<div class="control-section"><h4>DYNAMIC ISLAND · PREVIEW STATES</h4>
+<div class="control-actions"><button class="smallbtn" id="islandIdle">Idle</button><button class="smallbtn" id="islandNotify">Notification</button><button class="smallbtn" id="islandCharge">Charging</button></div>
+<label>Width <output id="quickIslandW">112 dp</output></label><input type="range" min="88" max="150" value="112" id="quickIslandWidth">
+<label>Height <output id="quickIslandH">31 dp</output></label><input type="range" min="23" max="40" value="31" id="quickIslandHeight">
+</div>
+<div class="control-section"><h4>DOCK</h4><label>Glass opacity <output id="dockOpacityVal">13%</output></label><input type="range" min="5" max="35" value="13" id="dockOpacity">
+<label>Glass blur <output id="dockBlurVal">28 px</output></label><input type="range" min="4" max="40" value="28" id="dockBlur">
+</div>
+<div class="control-actions"><button class="smallbtn primary" id="saveDesign">Save design</button><button class="smallbtn" id="resetDesign">Reset</button><button class="smallbtn" id="exportDesign">Export JSON</button></div>
+<p class="preview-note">App icons in this browser are representative placeholders. The Android launcher loads the real installed app icons, widgets and device wallpaper. Android permissions, app launching and real widgets cannot run inside a browser.</p>
+</aside>
+</div>
 <script>
-const defaults={islandWidth:126,islandHeight:36,expandedWidth:310,expandedHeight:83,top:9,dockGap:13,dockOpacity:15,dockRadius:25,glassBlur:28,ccRadius:19,animation:420,wallpaper:1};
-let cfg={...defaults},tab='island';
+const apps=[
+{id:'phone',name:'Phone',glyph:'☎',color:'linear-gradient(145deg,#68d58b,#159b56)',cat:'Productivity'},
+{id:'messages',name:'Messages',glyph:'●',color:'linear-gradient(145deg,#69d58d,#169c59)',cat:'Social'},
+{id:'chrome',name:'Chrome',glyph:'◉',color:'conic-gradient(#e84d3d 0 33%,#f4cf44 33% 62%,#4caf74 62% 82%,#4389ee 82%)',cat:'Productivity'},
+{id:'camera',name:'Camera',glyph:'◉',color:'linear-gradient(145deg,#68788b,#202b3a)',cat:'Media'},
+{id:'photos',name:'Photos',glyph:'✿',color:'linear-gradient(145deg,#f5a7d8,#8d7cf2)',cat:'Media'},
+{id:'settings',name:'Settings',glyph:'⚙',color:'linear-gradient(145deg,#aab4c3,#586579)',cat:'Productivity'},
+{id:'youtube',name:'YouTube',glyph:'▶',color:'linear-gradient(145deg,#ff6c66,#d71920)',cat:'Media'},
+{id:'maps',name:'Maps',glyph:'⌖',color:'linear-gradient(145deg,#8ed1a3,#338a73)',cat:'Navigation'},
+{id:'gmail',name:'Gmail',glyph:'✉',color:'linear-gradient(145deg,#fff,#dce6f5)',cat:'Productivity',ink:'#e34d42'},
+{id:'calendar',name:'Calendar',glyph:'31',color:'linear-gradient(145deg,#fff,#dce6f5)',cat:'Productivity',ink:'#2676d2'},
+{id:'files',name:'Files',glyph:'▰',color:'linear-gradient(145deg,#79b8ff,#3272d4)',cat:'Productivity'},
+{id:'clock',name:'Clock',glyph:'◷',color:'linear-gradient(145deg,#555d6a,#161c27)',cat:'Productivity'},
+{id:'spotify',name:'Spotify',glyph:'≋',color:'linear-gradient(145deg,#43d875,#087d3a)',cat:'Media'},
+{id:'instagram',name:'Instagram',glyph:'◎',color:'linear-gradient(145deg,#f6a34d,#d83d88,#6b4ed8)',cat:'Social'},
+{id:'minecraft',name:'Minecraft',glyph:'▦',color:'linear-gradient(145deg,#83b56b,#375f35)',cat:'Games'},
+{id:'weather',name:'Weather',glyph:'☀',color:'linear-gradient(145deg,#8bd6ff,#4788dc)',cat:'Other'}
+];
+const defaultCfg={cols:4,rows:4,islandWidth:112,islandHeight:31,islandX:0,islandY:0,islandEnabled:true,dock:['phone','messages','chrome','camera'],home:['photos','youtube','maps','settings','gmail','calendar','files','clock','spotify','instagram','minecraft','weather'],pageCount:2,dockOpacity:13,dockBlur:28,widgetSize:120};
+let cfg={...defaultCfg,dock:[...defaultCfg.dock],home:[...defaultCfg.home]},screen='home',editMode=false,islandState='idle',category='All',search='',currentPage=0,toastTimer=null;
 const $=id=>document.getElementById(id);
-function slider(label,key,min,max,unit=''){return '<div class="field"><label>'+label+'</label><output id="v-'+key+'">'+cfg[key]+unit+'</output><input type="range" min="'+min+'" max="'+max+'" value="'+cfg[key]+'" data-key="'+key+'" data-unit="'+unit+'"></div>'}
-function renderPanel(){
-let html='';
-if(tab==='island') html='<h3>Dynamic Island</h3>'+slider('Idle width','islandWidth',90,190,'px')+slider('Idle height','islandHeight',25,55,'px')+slider('Expanded width','expandedWidth',240,340,'px')+slider('Expanded height','expandedHeight',65,125,'px')+slider('Top position','top',0,35,'px')+slider('Animation speed','animation',180,800,'ms');
-if(tab==='dock') html='<h3>Dock appearance</h3>'+slider('Icon spacing','dockGap',4,25,'px')+slider('Glass opacity','dockOpacity',5,35,'%')+slider('Corner radius','dockRadius',12,38,'px')+slider('Glass blur','glassBlur',4,40,'px');
-if(tab==='control') html='<h3>Control Centre preview</h3>'+slider('Tile corner radius','ccRadius',10,30,'px')+'<p class="hint">Use the Control Centre preview button to inspect the layout on the phone.</p>';
-if(tab==='settings') html='<h3>Settings preview</h3><p class="hint">Preview the iOS-inspired Settings layout. Native Android settings remain separate.</p>';
-$('panel').innerHTML=html;
-$('panel').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{cfg[el.dataset.key]=Number(el.value);$('v-'+el.dataset.key).textContent=el.value+el.dataset.unit;apply()}));
-}
-function apply(){
-let r=document.documentElement.style;
-r.setProperty('--island-w',cfg.islandWidth+'px');r.setProperty('--island-h',cfg.islandHeight+'px');r.setProperty('--dock-gap',cfg.dockGap+'px');r.setProperty('--glass','rgba(255,255,255,'+(cfg.dockOpacity/100)+')');r.setProperty('--radius',cfg.dockRadius+'px');
-$('island').style.top=cfg.top+'px';$('dock').style.borderRadius=cfg.dockRadius+'px';$('dock').style.backdropFilter='blur('+cfg.glassBlur+'px) saturate(1.5)';$('cc').querySelectorAll('.tile').forEach(x=>x.style.borderRadius=cfg.ccRadius+'px');$('island').style.transitionDuration=cfg.animation+'ms';
-}
-function state(s){$('island').classList.toggle('expanded',s!=='idle');$('island').querySelector('.idle-dot').style.display=s==='idle'?'block':'none';$('ntitle').textContent=s==='charge'?'Charging':'New message';$('nbody').textContent=s==='charge'?'Battery charging · 82%':'Your notification preview appears here';$('appdot').textContent=s==='charge'?'ϟ':'✉';}
-$('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));renderPanel()});
-$('idle').onclick=()=>state('idle');$('notify').onclick=()=>state('notify');$('charge').onclick=()=>state('charge');
-$('ccshow').onclick=()=>{$('cc').classList.toggle('show');$('settingsPreview').classList.remove('show')};
-$('settingsShow').onclick=()=>{$('settingsPreview').classList.toggle('show');$('cc').classList.remove('show')};
-$('save').onclick=()=>{localStorage.setItem('wippix-live-lab',JSON.stringify(cfg));$('status').textContent='Saved in this browser'};
-$('reset').onclick=()=>{cfg={...defaults};localStorage.removeItem('wippix-live-lab');renderPanel();apply();state('idle');$('status').textContent='Design reset'};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify({format:'wippix-design-v1',...cfg},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wippix-design.json';a.click();URL.revokeObjectURL(a.href)};
-$('import').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());cfg={...defaults,...x};renderPanel();apply();$('status').textContent='Design imported'}catch{$('status').textContent='Could not read design file'}};
-try{cfg={...defaults,...JSON.parse(localStorage.getItem('wippix-live-lab')||'{}')}}catch{}
-renderPanel();apply();
+const app=id=>apps.find(a=>a.id===id);
+function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function go(name){screen=name;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('visible'));$('home').style.display=name==='home'?'flex':'none';const map={library:'libraryScreen',control:'controlScreen',settings:'settingsScreen',islandSettings:'islandSettingsScreen',dockSettings:'dockSettingsScreen',gridSettings:'gridSettingsScreen',pages:'pagesScreen'};if(map[name])$(map[name]).classList.add('visible');document.querySelectorAll('.navtab').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));if(name==='library')renderLibrary();if(name==='dockSettings')renderDockChoices();if(name==='pages')renderPages();if(name==='home')renderHome()}
+function glyphMarkup(a){return '<div class="glyph" style="background:'+a.color+';color:'+(a.ink||'#fff')+'">'+a.glyph+'</div><span class="app-label">'+a.name+'</span>'}
+function appNode(a,source='home'){const el=document.createElement('div');el.className='app-icon';el.dataset.app=a.id;el.innerHTML=glyphMarkup(a);el.title=a.name;el.draggable=true;el.addEventListener('click',()=>{if(editMode){notify('Drag icons to reorder or move them to the dock');return}notify(a.name+' · app launch is device-only')});el.addEventListener('contextmenu',e=>{e.preventDefault();editMode=true;$('home').classList.add('editing');notify('Home Screen Editing')});el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',a.id);el.classList.add('dragging')});el.addEventListener('dragend',()=>el.classList.remove('dragging'));return el}
+function renderHome(){document.documentElement.style.setProperty('--grid-cols',cfg.cols);document.documentElement.style.setProperty('--visible-rows',currentPage===0?Math.max(1,cfg.rows-2):cfg.rows);$('home').classList.toggle('editing',editMode);$('homeGrid').innerHTML='';const perFirst=cfg.cols*Math.max(1,cfg.rows-2),perOther=cfg.cols*cfg.rows;const start=currentPage===0?0:perFirst+(currentPage-1)*perOther;const count=currentPage===0?perFirst:perOther;const ids=cfg.home.slice(start,start+count);ids.forEach(id=>{const a=app(id);if(a)$('homeGrid').appendChild(appNode(a))});$('pageDots').innerHTML='';for(let i=0;i<Math.max(cfg.pageCount,Math.ceil(Math.max(0,cfg.home.length-perFirst)/perOther)+1);i++){const b=document.createElement('button');b.className='page-dot'+(i===currentPage?' active':'');b.onclick=()=>{currentPage=i;renderHome()};$('pageDots').appendChild(b)}$('dock').innerHTML='';for(let i=0;i<4;i++){const id=cfg.dock[i],a=app(id);const slot=document.createElement('div');slot.className='dock-slot'+(a?'':' empty');slot.dataset.slot=i;if(a){const node=appNode(a,'dock');node.classList.add('dock-app');node.innerHTML='<div class="glyph" style="background:'+a.color+';color:'+(a.ink||'#fff')+'">'+a.glyph+'</div>';node.addEventListener('click',()=>notify(a.name+' · app launch is device-only'));slot.appendChild(node)}else slot.innerHTML='<div class="glyph">＋</div>';slot.addEventListener('dragover',e=>e.preventDefault());slot.addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!id)return;cfg.home=cfg.home.filter(x=>x!==id);cfg.dock=cfg.dock.filter(x=>x!==id);cfg.dock.splice(i,0,id);cfg.dock=cfg.dock.slice(0,4);renderHome()});$('dock').appendChild(slot)}$('homeGrid').addEventListener('dragover',e=>e.preventDefault());$('homeGrid').addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!id)return;if(cfg.dock.includes(id)){cfg.dock=cfg.dock.filter(x=>x!==id);cfg.home.push(id)}else{const target=e.target.closest('.app-icon')?.dataset.app;if(target){const from=cfg.home.indexOf(id),to=cfg.home.indexOf(target);if(from>=0&&to>=0){cfg.home.splice(from,1);cfg.home.splice(to,0,id)}}}renderHome()});$('dockSummary').textContent=cfg.dock.length+' selected · Choose your dock apps';$('islandSummary').textContent=cfg.islandEnabled?'Enabled on the Wippix home screen':'Turned off';applyIsland()}
+function renderLibrary(){const cats=['All','Social','Media','Games','Productivity','Navigation','Other'];$('categories').innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.className='category'+(category===c?' active':'');b.textContent=c;b.onclick=()=>{category=c;renderLibrary()};$('categories').appendChild(b)});const list=apps.filter(a=>(category==='All'||a.cat===category)&&a.name.toLowerCase().includes(search.toLowerCase()));$('libraryLabel').textContent=(category==='All'?'ALL APPLICATIONS':category.toUpperCase())+' · '+list.length;$('libraryGrid').innerHTML='';list.forEach(a=>$('libraryGrid').appendChild(appNode(a,'library')))}
+function renderDockChoices(){$('dockChoices').innerHTML='';apps.forEach(a=>{const row=document.createElement('div');row.className='setting-row';const selected=cfg.dock.includes(a.id);row.innerHTML='<div class="setting-icon" style="background:'+a.color+'">'+a.glyph+'</div><div class="setting-copy"><b>'+a.name+'</b><small>'+(selected?'Selected for dock':'Available app')+'</small></div><div class="toggle '+(selected?'on':'')+'"></div>';row.onclick=()=>{if(selected)cfg.dock=cfg.dock.filter(x=>x!==a.id);else if(cfg.dock.length<4)cfg.dock.push(a.id);else return notify('The dock supports up to four apps');renderDockChoices();renderHome()};$('dockChoices').appendChild(row)});$('dockCount').textContent=cfg.dock.length+' OF 4 SELECTED'}
+function renderPages(){$('pagesList').innerHTML='';const perFirst=cfg.cols*Math.max(1,cfg.rows-2),perOther=cfg.cols*cfg.rows;for(let i=0;i<cfg.pageCount;i++){const n=i===0?cfg.home.slice(0,perFirst).length:cfg.home.slice(perFirst+(i-1)*perOther,perFirst+i*perOther).length;const row=document.createElement('div');row.className='setting-row';row.innerHTML='<div class="setting-copy"><b>Page '+(i+1)+'</b><small>'+n+' items</small></div><button class="smallbtn" '+(i===cfg.pageCount-1&&n===0&&i>0?'':'disabled')+' style="opacity:'+(i===cfg.pageCount-1&&n===0&&i>0?'1':'.4')+'">Remove</button>';row.querySelector('button').onclick=()=>{cfg.pageCount=Math.max(1,cfg.pageCount-1);renderPages()};$('pagesList').appendChild(row)}}
+function applyIsland(){document.documentElement.style.setProperty('--island-w',cfg.islandWidth+'px');document.documentElement.style.setProperty('--island-h',cfg.islandHeight+'px');document.documentElement.style.setProperty('--island-x',cfg.islandX+'px');document.documentElement.style.setProperty('--island-y',cfg.islandY+'px');$('island').style.display=cfg.islandEnabled?'flex':'none';$('islandDemo').style.width=cfg.islandWidth+'px';$('islandDemo').style.height=cfg.islandHeight+'px';$('islandToggle').classList.toggle('on',cfg.islandEnabled);$('islandSliders').style.opacity=cfg.islandEnabled?'1':'.4';$('islandSliders').style.pointerEvents=cfg.islandEnabled?'auto':'none';$('islandWidthVal').textContent=cfg.islandWidth+' dp';$('islandHeightVal').textContent=cfg.islandHeight+' dp';$('islandXVal').textContent=cfg.islandX+' dp';$('islandYVal').textContent=cfg.islandY+' dp';$('quickIslandW').textContent=cfg.islandWidth+' dp';$('quickIslandH').textContent=cfg.islandHeight+' dp';$('quickIslandWidth').value=cfg.islandWidth;$('quickIslandHeight').value=cfg.islandHeight;setIslandState(islandState)}
+function setIslandState(s){islandState=s;$('island').classList.toggle('active',s!=='idle');$('islandDemo').style.width=s==='idle'?cfg.islandWidth+'px':'min(326px,100%)';$('islandDemo').style.height=s==='idle'?cfg.islandHeight+'px':'88px';$('islandDemo').innerHTML=s==='idle'?'<div class="idle-dot"></div>':'<div class="island-icon" style="display:flex"> '+(s==='charge'?'ϟ':'✉')+'</div><div class="island-copy" style="display:block"><small>'+(s==='charge'?'BATTERY':'MESSAGES')+'</small><strong>'+(s==='charge'?'Charging · 82%':'New message')+'</strong><span>'+(s==='charge'?'Battery charging':'You have a new notification')+'</span></div>';$('islandApp').textContent=s==='charge'?'BATTERY':'MESSAGES';$('islandIcon').textContent=s==='charge'?'ϟ':'✉';$('islandTitle').textContent=s==='charge'?'Charging · 82%':'New message';$('islandText').textContent=s==='charge'?'Battery charging':'You have a new notification';if(s!=='idle')$('island').classList.add('active')}
+function showScreenForNav(name){go(name)}
+$('navtabs').addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(b)showScreenForNav(b.dataset.screen)});
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go('home')));
+document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.screen)));
+document.querySelectorAll('[data-toast]').forEach(b=>b.addEventListener('click',()=>notify(b.dataset.toast)));
+$('appSearch').addEventListener('input',e=>{search=e.target.value;renderLibrary()});
+$('toggleEdit').onclick=()=>{editMode=!editMode;renderHome();notify(editMode?'Home Screen Editing':'Editing finished')};
+$('doneEdit').onclick=()=>{editMode=false;renderHome()};
+$('editSettings').onclick=()=>go('settings');$('gridButton').onclick=()=>go('gridSettings');$('pagesButton').onclick=()=>go('pages');$('addMockPage').onclick=()=>{cfg.pageCount++;notify('Home page added')};$('addPage').onclick=()=>{cfg.pageCount++;renderPages()};
+$('islandIdle').onclick=()=>setIslandState('idle');$('islandNotify').onclick=()=>setIslandState('notify');$('islandCharge').onclick=()=>setIslandState('charge');
+$('islandToggle').onclick=()=>{cfg.islandEnabled=!cfg.islandEnabled;applyIsland()};
+[['islandWidth','islandWidthVal','islandWidth','dp'],['islandHeight','islandHeightVal','islandHeight','dp'],['islandX','islandXVal','islandX','dp'],['islandY','islandYVal','islandY','dp']].forEach(([id,out,key,unit])=>$(id).addEventListener('input',e=>{cfg[key]=Number(e.target.value);applyIsland()}));
+$('quickIslandWidth').oninput=e=>{cfg.islandWidth=+e.target.value;applyIsland()};$('quickIslandHeight').oninput=e=>{cfg.islandHeight=+e.target.value;applyIsland()};
+$('cols').oninput=e=>{cfg.cols=+e.target.value;$('colsVal').textContent=cfg.cols;$('quickCols').textContent=cfg.cols;$('quickColsRange').value=cfg.cols;renderHome()};
+$('rows').oninput=e=>{cfg.rows=+e.target.value;$('rowsVal').textContent=cfg.rows;$('quickRows').textContent=cfg.rows;$('quickRowsRange').value=cfg.rows;renderHome()};
+$('quickColsRange').oninput=e=>{$('cols').value=e.target.value;$('cols').dispatchEvent(new Event('input'))};$('quickRowsRange').oninput=e=>{$('rows').value=e.target.value;$('rows').dispatchEvent(new Event('input'))};
+$('dockOpacity').oninput=e=>{document.documentElement.style.setProperty('--dock-alpha',e.target.value/100);$('dockOpacityVal').textContent=e.target.value+'%';$('dock').style.background='linear-gradient(135deg,rgba(255,255,255,'+(e.target.value/100)+'),rgba(255,255,255,.04))'};
+$('dockBlur').oninput=e=>{$('dock').style.backdropFilter='blur('+e.target.value+'px) saturate(1.45)';$('dockBlurVal').textContent=e.target.value+' px'};
+$('brightness').oninput=e=>$('brightVal').textContent=e.target.value+'%';$('volume').oninput=e=>$('volumeVal').textContent=e.target.value+'%';$('widgetSize').oninput=e=>$('widgetSizeVal').textContent=e.target.value+' dp';
+$('chooseWallpaper').onclick=()=>$('wallpaperFile').click();$('wallpaperFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);$('wallpaper').style.background='center/cover no-repeat url("'+url+'")';notify('Wallpaper preview changed')};$('resetWallpaper').onclick=()=>{$('wallpaper').style.background='';notify('Preview wallpaper reset')};
+$('checkUpdates').onclick=()=>notify('Update checking runs in the Android launcher');
+$('saveDesign').onclick=()=>{localStorage.setItem('wippix-native-preview',JSON.stringify(cfg));$('status').textContent='Saved preview settings in this browser';notify('Preview settings saved')};
+$('resetDesign').onclick=()=>{cfg={...defaultCfg,dock:[...defaultCfg.dock],home:[...defaultCfg.home]};localStorage.removeItem('wippix-native-preview');currentPage=0;editMode=false;renderHome();applyIsland();notify('Preview reset to defaults')};
+$('exportDesign').onclick=()=>{const blob=new Blob([JSON.stringify({format:'wippix-launcher-preview-v2',...cfg},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wippix-launcher-preview.json';a.click();URL.revokeObjectURL(a.href)};
+$('device').addEventListener('dblclick',()=>{if(screen==='home'){editMode=!editMode;renderHome()}});
+let touchStart=null;$('device').addEventListener('touchstart',e=>{touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}}, {passive:true});$('device').addEventListener('touchend',e=>{if(!touchStart)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;if(screen==='home'&&dy< -65)go('library');else if(screen==='home'&&dy>65)go('control');else if(screen!=='home'&&dy>65)go('home');else if(screen==='home'&&Math.abs(dx)>70){const max=Math.max(1,Math.ceil(cfg.home.length/(cfg.cols*cfg.rows)));currentPage=(currentPage+(dx<0?1:-1)+max)%max;renderHome()}touchStart=null},{passive:true});
+function tick(){const d=new Date();$('clockTime').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});$('statusTime').textContent=$('clockTime').textContent;$('clockDay').textContent=d.toLocaleDateString([],{weekday:'long'}).toUpperCase();$('clockDate').textContent=d.toLocaleDateString([],{day:'numeric',month:'long'})}
+try{const saved=JSON.parse(localStorage.getItem('wippix-native-preview')||'null');if(saved)cfg={...cfg,...saved}}catch{}
+$('cols').value=cfg.cols;$('rows').value=cfg.rows;$('colsVal').textContent=cfg.cols;$('rowsVal').textContent=cfg.rows;$('quickCols').textContent=cfg.cols;$('quickRows').textContent=cfg.rows;$('quickColsRange').value=cfg.cols;$('quickRowsRange').value=cfg.rows;$('islandWidth').value=cfg.islandWidth;$('islandHeight').value=cfg.islandHeight;$('islandX').value=cfg.islandX;$('islandY').value=cfg.islandY;$('dockOpacity').value=cfg.dockOpacity;$('dockBlur').value=cfg.dockBlur;$('widgetSize').value=cfg.widgetSize;
+tick();setInterval(tick,15000);renderHome();applyIsland();
 </script>
-<!-- Embedded in Website Test Hub -->
 </body></html>
