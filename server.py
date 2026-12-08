@@ -461,6 +461,9 @@ class Handler(SimpleHTTPRequestHandler):
                 android_build_state = {**android_build_state, **values}
         try:
             if update_from_github:
+                connected = [d for d in self.android_device_status()["devices"] if d["state"] == "device"]
+                if not connected:
+                    raise RuntimeError("Your Oppo is not connected and authorised over USB. Connect it before starting Update Oppo Preview.")
                 update(message="Checking Wippix GitHub checkout…", log="Verifying the selected folder is the Wippix Launcher Git repository.")
                 git = shutil.which("git") or shutil.which("git.exe")
                 if not git:
@@ -552,7 +555,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if installed.returncode != 0:
                     raise RuntimeError("APK built, but installation failed: " + (installed.stderr or installed.stdout).strip())
                 gradle_file = (project / "app" / "build.gradle.kts").read_text(encoding="utf-8")
-                app_id_match = re.search(r'applicationId\\s*=\\s*["\\']([^"\\']+)["\\']', gradle_file)
+                app_id_match = re.search(r'applicationId\s*=\s*["\']([^"\']+)["\']', gradle_file)
                 package_id = app_id_match.group(1) if app_id_match else ""
                 if package_id:
                     subprocess.run([str(adb), "-s", serial, "shell", "am", "force-stop", package_id], capture_output=True, text=True, timeout=20)
