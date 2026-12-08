@@ -143,6 +143,71 @@ class Handler(SimpleHTTPRequestHandler):
             "apply_reason": "" if has_desktop else "The selected folder does not contain the Desktop index.html."
         }
 
+    def find_adb(self):
+        candidates = []
+        on_path = shutil.which("adb") or shutil.which("adb.exe")
+        if on_path:
+            candidates.append(Path(on_path))
+        for env_name in ("ANDROID_SDK_ROOT", "ANDROID_HOME"):
+            value = os.environ.get(env_name)
+            if value:
+                candidates.append(Path(value) / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb"))
+        local = self.hub_dir / ".android-platform-tools" / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb")
+        candidates.append(local)
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
+        return None
+
+    def android_device_status(self):
+        adb = self.find_adb()
+        if not adb:
+            return {"ok": True, "adb_ready": False, "devices": [], "message": "Android USB tools are not installed yet. Set them up once from this panel."}
+        result = subprocess.run([str(adb), "devices", "-l"], capture_output=True, text=True, timeout=12)
+        if result.returncode != 0:
+            raise RuntimeError((result.stderr or result.stdout or "ADB could not list devices.").strip())
+        devices = []
+        for line in result.stdout.splitlines()[1:]:
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split()
+            if len(parts) >= 2:
+                devices.append({"serial": parts[0], "state": parts[1], "details": " ".join(parts[2:])})
+        ready = [device for device in devices if device["state"] == "device"]
+        message = (f"{len(ready)} Android device connected." if ready else
+                   "Phone detected, but USB debugging still needs approval." if any(d["state"] == "unauthorized" for d in devices) else
+                   "No Android phone detected. Connect it with a data-capable USB cable.")
+        return {"ok": True, "adb_ready": True, "devices": devices, "message": message}
+
+    def install_android_platform_tools(self):
+        if os.name != "nt":
+            raise RuntimeError("Automatic Platform Tools setup currently supports Windows only.")
+        target_root = self.hub_dir / ".android-platform-tools"
+        target_root.mkdir(parents=True, exist_ok=True)
+        archive_data = github_download(
+            "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
+            timeout=120,
+            headers={"User-Agent": "Website-Test-Hub/1.0"}
+        )
+        with zipfile.ZipFile(io.BytesIO(archive_data)) as archive:
+            for info in archive.infolist():
+                member = PurePosixPath(info.filename)
+                if member.is_absolute() or ".." in member.parts:
+                    continue
+                destination = (target_root / Path(*member.parts)).resolve()
+                if os.path.commonpath((str(target_root.resolve()), str(destination))) != str(target_root.resolve()):
+                    continue
+                if info.is_dir():
+                    destination.mkdir(parents=True, exist_ok=True)
+                else:
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(info) as source, destination.open("wb") as output:
+                        shutil.copyfileobj(source, output)
+        if not self.find_adb():
+            raise RuntimeError("Platform Tools downloaded, but adb.exe was not found in the extracted folder.")
+        return self.android_device_status()
+
     def do_GET(self):
         path = urlparse(self.path).path
         if path in ("/launcher-preview", "/launcher-preview.html"):
@@ -206,6 +271,13 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/backups":
             try:
                 self.send_json(200, {"ok": True, "backups": self.list_sync_backups()})
+            except Exception as error:
+                self.send_json(500, {"ok": False, "error": str(error)})
+            return
+
+        if path == "/api/android-device":
+            try:
+                self.send_json(200, self.android_device_status())
             except Exception as error:
                 self.send_json(500, {"ok": False, "error": str(error)})
             return
@@ -298,7 +370,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/sync", "/api/hub-update", "/api/backup-restore"):
+        if path not in ("/api/sync", "/api/hub-update", "/api/backup-restore", "/api/android-tools"):
             self.send_error(404)
             return
 
@@ -308,6 +380,10 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         try:
+            if path == "/api/android-tools":
+                status = self.install_android_platform_tools()
+                self.send_json(200, status)
+                return
             if path == "/api/backup-restore":
                 length = int(self.headers.get("Content-Length", "0") or "0")
                 payload = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
