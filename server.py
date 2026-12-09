@@ -581,12 +581,12 @@ class Handler(SimpleHTTPRequestHandler):
                     return int(match.group(1)) if match else 0
                 except (OSError, subprocess.SubprocessError, ValueError):
                     return 0
-            java = next((str(candidate) for candidate in java_candidates if candidate.is_file() and java_major(candidate) >= 17), None)
+            java = next((str(candidate) for candidate in java_candidates if candidate.is_file() and java_major(candidate) == 17), None)
             if not java and os.name == "nt":
                 # Install a private Temurin JDK 17 for the Hub; no system-wide installer or admin rights.
                 jdk_root = self.hub_dir / ".android-build-tools" / "jdk-17"
                 existing = list(jdk_root.glob("*/bin/java.exe")) if jdk_root.is_dir() else []
-                java = next((str(candidate) for candidate in existing if java_major(candidate) >= 17), None)
+                java = next((str(candidate) for candidate in existing if java_major(candidate) == 17), None)
                 if not java:
                     update(message="Downloading a private Java 17 runtime (one-time setup)…",
                            log="The system Java is older than 17. Setting up Temurin JDK 17 inside Website Test Hub.")
@@ -610,10 +610,11 @@ class Handler(SimpleHTTPRequestHandler):
                                 with archive.open(info) as source, destination.open("wb") as target:
                                     shutil.copyfileobj(source, target)
                     existing = list(jdk_root.glob("*/bin/java.exe"))
-                    java = next((str(candidate) for candidate in existing if java_major(candidate) >= 17), None)
+                    java = next((str(candidate) for candidate in existing if java_major(candidate) == 17), None)
             if not java:
                 raise RuntimeError("Could not find or install Java 17. Check your internet connection and retry Update Oppo Preview.")
             java_home_for_build = str(Path(java).resolve().parent.parent)
+            update(log="Using Java 17 for Gradle: " + java_home_for_build)
             sdk = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")
             if not sdk:
                 local_app = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk"
