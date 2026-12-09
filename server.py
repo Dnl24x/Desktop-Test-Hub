@@ -533,23 +533,26 @@ class Handler(SimpleHTTPRequestHandler):
                     remote_commit = git_run("rev-parse", "origin/main")
                     if local_commit == remote_commit:
                         update(
-                            running=False, success=True,
-                            message="Wippix is already up to date. No new GitHub commit was found, so no build or reinstall was needed.",
-                            log="Local and GitHub commit: " + local_commit[:12]
+                            message="GitHub source is already current. Retrying the build and phone installation…",
+                            log="Local and GitHub commit: " + local_commit[:12] +
+                                 "\\nThe previous build or installation may have failed. Rebuilding this exact commit."
                         )
-                        return
-                    # Gradle may leave untracked build output in this Hub-managed checkout.
-                    # Remove only known generated paths; never reset or overwrite source files.
-                    update(message="New GitHub commit found. Preparing the source folder…",
-                           log="Local: " + local_commit[:12] + " · GitHub: " + remote_commit[:12] + "\\nCleaning only untracked Gradle build/cache outputs.")
+                    else:
+                        update(message="New GitHub commit found. Preparing the source folder…",
+                               log="Local: " + local_commit[:12] + " · GitHub: " + remote_commit[:12] +
+                                    "\\nCleaning only untracked Gradle build/cache outputs.")
+                    # Always clean generated Gradle output and retry the build, even when
+                    # the source commit is unchanged. A failed build or interrupted ADB
+                    # install must never be mistaken for a completed update.
                     git_run("clean", "-fd", "--", "app/build", "build", ".gradle", ".kotlin", "local.properties")
                     dirty = git_run("status", "--porcelain", "--untracked-files=all")
                     if dirty:
                         changed_paths = "\\n".join(line[3:] for line in dirty.splitlines())
                         raise RuntimeError("The Wippix checkout contains local source changes, so the update was safely stopped. No source files were overwritten. Changed paths:\\n" + changed_paths)
-                    update(message="Updating Wippix source…",
-                           log="Pulling GitHub commit " + remote_commit[:12] + ".")
-                    git_run("pull", "--ff-only", "origin", "main")
+                    if local_commit != remote_commit:
+                        update(message="Updating Wippix source…",
+                               log="Pulling GitHub commit " + remote_commit[:12] + ".")
+                        git_run("pull", "--ff-only", "origin", "main")
                 latest = git_run("rev-parse", "--short", "HEAD")
                 update(message="Source updated to " + latest + ". Preparing incremental build…",
                        log="Wippix source is now at commit " + latest + ".")
